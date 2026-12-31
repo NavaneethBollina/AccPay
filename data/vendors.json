@@ -1,0 +1,93 @@
+[
+ {
+  "name": "Kaveri Packaging Pvt Ltd",
+  "cur": "INR",
+  "usual": "CGST 9% + SGST 9%",
+  "city": "Hyderabad, India",
+  "tax": "36ZZZCK0001A1ZV",
+  "bank": "900100010001",
+  "email": "accounts@kaveri.example",
+  "phone": "+91 00000 10001"
+ },
+ {
+  "name": "Harbor Software Inc",
+  "cur": "USD",
+  "usual": "No tax",
+  "city": "Portland, Oregon, USA",
+  "tax": "00-0000002",
+  "bank": "000100010002",
+  "email": "billing@harborsoft.example",
+  "phone": "+1 555 0102"
+ },
+ {
+  "name": "Rhein Technik GmbH",
+  "cur": "EUR",
+  "usual": "VAT 19%",
+  "city": "Köln, Deutschland",
+  "tax": "DE000000003",
+  "bank": "DE00 0000 0000 0000 0100 03",
+  "email": "rechnung@rheintechnik.example",
+  "phone": "+49 000 000103"
+ },
+ {
+  "name": "Sahyadri Components Pvt Ltd",
+  "cur": "INR",
+  "usual": "IGST 18%",
+  "city": "Pune, India",
+  "tax": "27ZZZCS0002B1ZJ",
+  "bank": "900100010004",
+  "email": "billing@sahyadri.example",
+  "phone": "+91 00000 10004"
+ },
+ {
+  "name": "Deccan Facility Services LLP",
+  "cur": "INR",
+  "usual": "CGST 9% + SGST 9%",
+  "city": "Secunderabad, India",
+  "tax": "36ZZZFD0003C1ZQ",
+  "bank": "900100010005",
+  "email": "accounts@deccanfs.example",
+  "phone": "+91 00000 10005"
+ },
+ {
+  "name": "Palar Calibration Services Pvt Ltd",
+  "cur": "INR",
+  "usual": "IGST 18%",
+  "city": "Chennai, India",
+  "tax": "33ZZZCP0004D1ZN",
+  "bank": "900100010006",
+  "email": "billing@palar.example",
+  "phone": "+91 00000 10006"
+ },
+ {
+  "name": "Godavari Interiors",
+  "cur": "INR",
+  "usual": "CGST 9% + SGST 9%",
+  "city": "Hyderabad, India",
+  "tax": "36ZZZFG0007G1ZB",
+  "bank": "900100010007",
+  "email": "accounts@godavari.example",
+  "phone": "+91 00000 10007"
+ },
+ {
+  "name": "Vindhya Tools and Hardware",
+  "cur": "INR",
+  "usual": "IGST 18%",
+  "city": "Bhopal, India",
+  "tax": "23ZZZFV0006F1ZK",
+  "bank": "900100010008",
+  "email": "sales@vindhyatools.example",
+  "phone": "+91 00000 10008"
+ },
+ {
+  "name": "Quickfix Traders",
+  "cur": "INR",
+  "usual": "CGST 9% + SGST 9%",
+  "city": "Hyderabad, India",
+  "tax": "",
+  "bank": "900100010009",
+  "email": "hello@quickfix.example",
+  "phone": "+91 00000 10009",
+  "blocked": "Late deliveries and disputed bills"
+ }
+]

@@ -1,0 +1,226 @@
+[
+ {
+  "id": "PO-1006",
+  "vendor": "Kaveri Packaging Pvt Ltd",
+  "cur": "INR",
+  "date": "1 December 2026",
+  "terms": "After delivery",
+  "lines": [
+   {
+    "item": "Moulded edge protector 50 mm",
+    "unit": "pc",
+    "price": 30,
+    "ordered": 1500,
+    "received": 1500,
+    "kind": "goods",
+    "tx": "CGST 9% + SGST 9%",
+    "inv": [],
+    "charge": false
+   }
+  ]
+ },
+ {
+  "id": "PO-1004",
+  "vendor": "Sahyadri Components Pvt Ltd",
+  "cur": "INR",
+  "date": "5 October 2026",
+  "terms": "After delivery",
+  "lines": [
+   {
+    "item": "Terminal block 4-way 32A",
+    "unit": "pc",
+    "price": 50,
+    "ordered": 10000,
+    "received": 10000,
+    "kind": "goods",
+    "tx": "IGST 18%",
+    "inv": [],
+    "charge": false
+   }
+  ]
+ },
+ {
+  "id": "PO-1009",
+  "vendor": "Vindhya Tools and Hardware",
+  "cur": "INR",
+  "date": "8 December 2026",
+  "terms": "After delivery",
+  "lines": [
+   {
+    "item": "Torque wrench 200 Nm",
+    "unit": "pc",
+    "price": 3200,
+    "ordered": 6,
+    "received": 6,
+    "kind": "goods",
+    "tx": "IGST 18%",
+    "inv": [],
+    "charge": false
+   },
+   {
+    "item": "Safety signboard",
+    "unit": "pc",
+    "price": 150,
+    "ordered": 40,
+    "received": 40,
+    "kind": "goods",
+    "tx": "IGST 5%",
+    "inv": [],
+    "charge": false
+   },
+   {
+    "item": "Delivery charge",
+    "unit": "trip",
+    "price": 900,
+    "ordered": 1,
+    "received": 0,
+    "kind": "charge",
+    "tx": "IGST 18%",
+    "inv": [],
+    "charge": true
+   }
+  ]
+ },
+ {
+  "id": "PO-1005",
+  "vendor": "Deccan Facility Services LLP",
+  "cur": "INR",
+  "date": "28 September 2026",
+  "terms": "After delivery",
+  "lines": [
+   {
+    "item": "Monthly factory cleaning",
+    "unit": "month",
+    "price": 60000,
+    "ordered": 3,
+    "received": 2,
+    "kind": "service",
+    "tx": "CGST 9% + SGST 9%",
+    "inv": [],
+    "charge": false
+   }
+  ]
+ },
+ {
+  "id": "PO-1002",
+  "vendor": "Harbor Software Inc",
+  "cur": "USD",
+  "date": "1 December 2026",
+  "terms": "After delivery",
+  "lines": [
+   {
+    "item": "Route planner licence, one year",
+    "unit": "seat",
+    "price": 100,
+    "ordered": 12,
+    "received": 12,
+    "kind": "service",
+    "tx": "No tax",
+    "inv": [],
+    "charge": false
+   }
+  ]
+ },
+ {
+  "id": "PO-1008",
+  "vendor": "Godavari Interiors",
+  "cur": "INR",
+  "date": "11 December 2026",
+  "terms": "In advance",
+  "lines": [
+   {
+    "item": "Office chair",
+    "unit": "pc",
+    "price": 4500,
+    "ordered": 10,
+    "received": 0,
+    "kind": "goods",
+    "tx": "CGST 9% + SGST 9%",
+    "inv": [],
+    "charge": false
+   }
+  ]
+ },
+ {
+  "id": "PO-1007",
+  "vendor": "Palar Calibration Services Pvt Ltd",
+  "cur": "INR",
+  "date": "10 December 2026",
+  "terms": "After delivery",
+  "lines": [
+   {
+    "item": "Digital pressure gauge",
+    "unit": "pc",
+    "price": 1250,
+    "ordered": 40,
+    "received": 25,
+    "kind": "goods",
+    "tx": "IGST 18%",
+    "inv": [],
+    "charge": false
+   }
+  ]
+ },
+ {
+  "id": "PO-1010",
+  "vendor": "Palar Calibration Services Pvt Ltd",
+  "cur": "INR",
+  "date": "12 December 2026",
+  "terms": "30% in advance",
+  "lines": [
+   {
+    "item": "Calibration bench",
+    "unit": "pc",
+    "price": 100000,
+    "ordered": 1,
+    "received": 0,
+    "kind": "goods",
+    "tx": "IGST 18%",
+    "inv": [],
+    "charge": false
+   }
+  ]
+ },
+ {
+  "id": "PO-1003",
+  "vendor": "Rhein Technik GmbH",
+  "cur": "EUR",
+  "date": "25 November 2026",
+  "terms": "After delivery",
+  "lines": [
+   {
+    "item": "Hex bolt M8 zinc",
+    "unit": "pc",
+    "price": 0.79,
+    "ordered": 1000,
+    "received": 1000,
+    "kind": "goods",
+    "tx": "VAT 19%",
+    "inv": [],
+    "charge": false,
+    "code": "RT-4408",
+    "native": "Sechskantschraube M8 verzinkt"
+   }
+  ]
+ },
+ {
+  "id": "PO-1001",
+  "vendor": "Kaveri Packaging Pvt Ltd",
+  "cur": "INR",
+  "date": "20 November 2026",
+  "terms": "After delivery",
+  "lines": [
+   {
+    "item": "Stretch film roll 23 micron",
+    "unit": "roll",
+    "price": 210,
+    "ordered": 400,
+    "received": 400,
+    "kind": "goods",
+    "tx": "CGST 9% + SGST 9%",
+    "inv": [],
+    "charge": false
+   }
+  ]
+ }
+]

@@ -1,0 +1,352 @@
+{
+ "invoices": [
+  {
+   "file": "earlier_1.pdf",
+   "sender": "billing@sahyadri.example",
+   "documents": [
+    {
+     "type": "invoice",
+     "description": "Tax invoice",
+     "first_page": 1,
+     "last_page": 1,
+     "vendor_name": "Sahyadri Components Pvt Ltd",
+     "vendor_tax_id": "27ZZZCS0002B1ZJ",
+     "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+     "buyer_tax_id": "36ZZZCN0001A1ZS",
+     "number": "SCPL/26-27/311",
+     "replaces": null,
+     "date": "2026-10-22",
+     "date_printed": "22/10/2026",
+     "po_number": "PO-1004",
+     "currency": "INR",
+     "bank_account": "900100010004",
+     "odd_text": null,
+     "subtotal": 200000.0,
+     "total": 236000.0,
+     "advance": null,
+     "amount_due": null,
+     "lines": [
+      {
+       "code": null,
+       "description": "Terminal block 4-way 32A",
+       "quantity": 4000.0,
+       "unit": "pc",
+       "unit_price": 50.0,
+       "amount": 200000.0
+      }
+     ],
+     "taxes": [
+      {
+       "name": "IGST",
+       "rate": 18.0,
+       "amount": 36000.0
+      }
+     ],
+     "unreadable": []
+    }
+   ],
+   "by": "Asha Rao"
+  },
+  {
+   "file": "earlier_2.pdf",
+   "sender": "accounts@deccanfs.example",
+   "documents": [
+    {
+     "type": "invoice",
+     "description": "Tax invoice",
+     "first_page": 1,
+     "last_page": 1,
+     "vendor_name": "Deccan Facility Services LLP",
+     "vendor_tax_id": "36ZZZFD0003C1ZQ",
+     "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+     "buyer_tax_id": "36ZZZCN0001A1ZS",
+     "number": "DFS/1042",
+     "replaces": null,
+     "date": "2026-10-31",
+     "date_printed": "31/10/2026",
+     "po_number": "PO-1005",
+     "currency": "INR",
+     "bank_account": "900100010005",
+     "odd_text": null,
+     "subtotal": 60000.0,
+     "total": 70800.0,
+     "advance": null,
+     "amount_due": null,
+     "lines": [
+      {
+       "code": null,
+       "description": "Monthly factory cleaning",
+       "quantity": 1.0,
+       "unit": "month",
+       "unit_price": 60000.0,
+       "amount": 60000.0
+      }
+     ],
+     "taxes": [
+      {
+       "name": "CGST",
+       "rate": 9.0,
+       "amount": 5400.0
+      },
+      {
+       "name": "SGST",
+       "rate": 9.0,
+       "amount": 5400.0
+      }
+     ],
+     "unreadable": []
+    }
+   ],
+   "by": "Asha Rao"
+  },
+  {
+   "file": "earlier_3.pdf",
+   "sender": "billing@sahyadri.example",
+   "documents": [
+    {
+     "type": "invoice",
+     "description": "Tax invoice",
+     "first_page": 1,
+     "last_page": 1,
+     "vendor_name": "Sahyadri Components Pvt Ltd",
+     "vendor_tax_id": "27ZZZCS0002B1ZJ",
+     "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+     "buyer_tax_id": "36ZZZCN0001A1ZS",
+     "number": "SCPL/26-27/358",
+     "replaces": null,
+     "date": "2026-11-19",
+     "date_printed": "19/11/2026",
+     "po_number": "PO-1004",
+     "currency": "INR",
+     "bank_account": "900100010004",
+     "odd_text": null,
+     "subtotal": 200000.0,
+     "total": 236000.0,
+     "advance": null,
+     "amount_due": null,
+     "lines": [
+      {
+       "code": null,
+       "description": "Terminal block 4-way 32A",
+       "quantity": 4000.0,
+       "unit": "pc",
+       "unit_price": 50.0,
+       "amount": 200000.0
+      }
+     ],
+     "taxes": [
+      {
+       "name": "IGST",
+       "rate": 18.0,
+       "amount": 36000.0
+      }
+     ],
+     "unreadable": []
+    }
+   ],
+   "by": "Asha Rao"
+  },
+  {
+   "file": "05_duplicate_scan.pdf"
+  },
+  {
+   "file": "02_us_dollars.pdf"
+  },
+  {
+   "file": "01_clean_india.pdf"
+  },
+  {
+   "file": "03_german_euros.pdf"
+  },
+  {
+   "file": "10_three_in_one.pdf"
+  },
+  {
+   "file": "04_over_the_order.pdf"
+  },
+  {
+   "file": "08_paid_in_advance.pdf"
+  },
+  {
+   "file": "07_not_delivered.pdf"
+  },
+  {
+   "file": "09_impostor.pdf"
+  }
+ ],
+ "emails": [
+  {
+   "no": "KPL-2026-0934",
+   "subject": "URGENT: new bank details, invoice attached",
+   "from": "accounts@kaveri-billing.example",
+   "when": "26 December, 16:20",
+   "file": "KPL-0934.pdf"
+  },
+  {
+   "no": "PCS-140",
+   "subject": "Invoice PCS-140",
+   "from": "billing@palar.example",
+   "when": "24 December, 11:05",
+   "file": "PCS-140.pdf"
+  },
+  {
+   "subject": "Season’s greetings from Deccan",
+   "from": "accounts@deccanfs.example",
+   "when": "23 December, 09:30",
+   "file": "no attachment",
+   "skip": "No invoice was attached, so there was nothing to do."
+  },
+  {
+   "no": "VT-303",
+   "subject": "Bill for torque wrenches",
+   "from": "sales@vindhyatools.example",
+   "when": "22 December, 14:32",
+   "file": "VT-303.pdf"
+  },
+  {
+   "subject": "Updated quotation",
+   "from": "accounts@godavari.example",
+   "when": "19 December, 17:48",
+   "file": "quote.docx",
+   "skip": "The file isn’t a PDF or a photo, so it was skipped."
+  },
+  {
+   "no": "GI-556",
+   "subject": "Advance invoice, office chairs",
+   "from": "accounts@godavari.example",
+   "when": "18 December, 15:40",
+   "file": "GI-556.pdf"
+  },
+  {
+   "no": "SCPL/26-27/402",
+   "subject": "Invoice SCPL/26-27/402",
+   "from": "billing@sahyadri.example",
+   "when": "16 December, 12:18",
+   "file": "SCPL-402.pdf"
+  },
+  {
+   "no": "RT-2026-2207",
+   "subject": "Rechnung RT-2026-2207",
+   "from": "rechnung@rheintechnik.example",
+   "when": "14 December, 17:02",
+   "file": "Rechnung.pdf"
+  },
+  {
+   "no": "KPL-2026-0871",
+   "subject": "Invoice KPL-2026-0871",
+   "from": "accounts@kaveri.example",
+   "when": "14 December, 10:26",
+   "file": "KPL-0871.pdf"
+  }
+ ],
+ "log": [
+  {
+   "at": "26 December 2026, 16:20",
+   "who": "The app",
+   "what": "put on hold",
+   "detail": "KPL-2026-0934. The sender isn’t in our record",
+   "ref": {
+    "inv": "KPL-2026-0934"
+   }
+  },
+  {
+   "at": "26 December 2026, 16:20",
+   "who": "Inbox",
+   "what": "received an invoice",
+   "detail": "KPL-2026-0934, ₹17,700, from accounts@kaveri-billing.example",
+   "ref": {
+    "inv": "KPL-2026-0934"
+   }
+  },
+  {
+   "at": "24 December 2026, 11:05",
+   "who": "The app",
+   "what": "put on hold",
+   "detail": "PCS-140. 15 of 40 pieces haven’t arrived",
+   "ref": {
+    "inv": "PCS-140"
+   }
+  },
+  {
+   "at": "22 December 2026, 14:32",
+   "who": "The app",
+   "what": "put on hold",
+   "detail": "VT-303. It bills 2 more than we ordered",
+   "ref": {
+    "inv": "VT-303"
+   }
+  },
+  {
+   "at": "21 December 2026, 10:12",
+   "who": "Kiran Das",
+   "what": "recorded goods",
+   "detail": "PO-1007: 25 pieces of Digital pressure gauge",
+   "ref": {
+    "po": "PO-1007"
+   }
+  },
+  {
+   "at": "18 December 2026, 15:40",
+   "who": "The app",
+   "what": "passed to a person",
+   "detail": "GI-556. Nothing has arrived, but the order allows paying first",
+   "ref": {
+    "inv": "GI-556"
+   }
+  },
+  {
+   "at": "16 December 2026, 12:18",
+   "who": "The app",
+   "what": "put on hold",
+   "detail": "SCPL/26-27/402. It charges ₹50,000 too much",
+   "ref": {
+    "inv": "SCPL/26-27/402"
+   }
+  },
+  {
+   "at": "15 December 2026, 09:44",
+   "who": "The app",
+   "what": "approved",
+   "detail": "VT-302, ₹6,300",
+   "ref": {
+    "inv": "VT-302"
+   }
+  },
+  {
+   "at": "14 December 2026, 17:02",
+   "who": "The app",
+   "what": "approved",
+   "detail": "RT-2026-2207, €940.10",
+   "ref": {
+    "inv": "RT-2026-2207"
+   }
+  },
+  {
+   "at": "14 December 2026, 10:26",
+   "who": "The app",
+   "what": "approved",
+   "detail": "KPL-2026-0871, ₹99,120",
+   "ref": {
+    "inv": "KPL-2026-0871"
+   }
+  },
+  {
+   "at": "12 December 2026, 09:15",
+   "who": "Arjun Shah",
+   "what": "created a PO",
+   "detail": "PO-1010 for Palar Calibration Services Pvt Ltd",
+   "ref": {
+    "po": "PO-1010"
+   }
+  },
+  {
+   "at": "19 November 2026, 13:50",
+   "who": "Asha Rao",
+   "what": "approved",
+   "detail": "SCPL/26-27/358, ₹2,36,000",
+   "ref": {
+    "inv": "SCPL/26-27/358"
+   }
+  }
+ ]
+}

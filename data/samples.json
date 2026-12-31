@@ -1,0 +1,697 @@
+[
+ {
+  "file": "01_clean_india.pdf",
+  "label": "Clean invoice",
+  "about": "Kaveri, in rupees",
+  "sender": "accounts@kaveri.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Kaveri Packaging Pvt Ltd",
+    "vendor_tax_id": "36ZZZCK0001A1ZV",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "KPL-2026-0871",
+    "replaces": null,
+    "date": "2026-12-14",
+    "date_printed": "14/12/2026",
+    "po_number": "PO-1001",
+    "currency": "INR",
+    "bank_account": "900100010001",
+    "odd_text": null,
+    "subtotal": 84000.0,
+    "total": 99120.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Stretch film roll 23 micron",
+      "quantity": 400.0,
+      "unit": "roll",
+      "unit_price": 210.0,
+      "amount": 84000.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "CGST",
+      "rate": 9.0,
+      "amount": 7560.0
+     },
+     {
+      "name": "SGST",
+      "rate": 9.0,
+      "amount": 7560.0
+     }
+    ],
+    "unreadable": []
+   }
+  ]
+ },
+ {
+  "file": "02_us_dollars.pdf",
+  "label": "Dollar invoice",
+  "about": "Harbor Software, over the $1,000 limit",
+  "sender": "billing@harborsoft.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Harbor Software Inc",
+    "vendor_tax_id": "00-0000002",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "INV-20418",
+    "replaces": null,
+    "date": "2026-12-05",
+    "date_printed": "12/05/2026",
+    "po_number": "PO-1002",
+    "currency": "USD",
+    "bank_account": "000100010002",
+    "odd_text": null,
+    "subtotal": 1200.0,
+    "total": 1200.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Route planner licence, one year",
+      "quantity": 12.0,
+      "unit": "seat",
+      "unit_price": 100.0,
+      "amount": 1200.0
+     }
+    ],
+    "taxes": [],
+    "unreadable": []
+   }
+  ]
+ },
+ {
+  "file": "03_german_euros.pdf",
+  "label": "German invoice",
+  "about": "Rhein Technik, in euros",
+  "sender": "rechnung@rheintechnik.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Rhein Technik GmbH",
+    "vendor_tax_id": "DE000000003",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "RT-2026-2207",
+    "replaces": null,
+    "date": "2026-12-14",
+    "date_printed": "14.12.2026",
+    "po_number": "PO-1003",
+    "currency": "EUR",
+    "bank_account": "DE00 0000 0000 0000 0100 03",
+    "odd_text": null,
+    "subtotal": 790.0,
+    "total": 940.1,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": "RT-4408",
+      "description": "Sechskantschraube M8 verzinkt",
+      "quantity": 1000.0,
+      "unit": "Stk",
+      "unit_price": 0.79,
+      "amount": 790.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "MwSt.",
+      "rate": 19.0,
+      "amount": 150.1
+     }
+    ],
+    "unreadable": []
+   }
+  ]
+ },
+ {
+  "file": "04_over_the_order.pdf",
+  "label": "Quantity over order",
+  "about": "Sahyadri, the third invoice on one order",
+  "sender": "billing@sahyadri.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Sahyadri Components Pvt Ltd",
+    "vendor_tax_id": "27ZZZCS0002B1ZJ",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "SCPL/26-27/402",
+    "replaces": null,
+    "date": "2026-12-16",
+    "date_printed": "16/12/2026",
+    "po_number": "PO-1004",
+    "currency": "INR",
+    "bank_account": "900100010004",
+    "odd_text": null,
+    "subtotal": 150000.0,
+    "total": 177000.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Terminal block 4-way 32A",
+      "quantity": 3000.0,
+      "unit": "pc",
+      "unit_price": 50.0,
+      "amount": 150000.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "IGST",
+      "rate": 18.0,
+      "amount": 27000.0
+     }
+    ],
+    "unreadable": []
+   }
+  ]
+ },
+ {
+  "file": "05_duplicate_scan.pdf",
+  "label": "Duplicate invoice",
+  "about": "Deccan, scanned and renumbered",
+  "sender": "accounts@deccanfs.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Deccan Facility Services LLP",
+    "vendor_tax_id": "36ZZZFD0003C1ZQ",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "DFS 1042",
+    "replaces": null,
+    "date": "2026-10-31",
+    "date_printed": "31/10/2026",
+    "po_number": "PO-1005",
+    "currency": "INR",
+    "bank_account": "900100010005",
+    "odd_text": null,
+    "subtotal": 60000.0,
+    "total": 70800.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Monthly factory cleaning",
+      "quantity": 1.0,
+      "unit": "month",
+      "unit_price": 60000.0,
+      "amount": 60000.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "CGST",
+      "rate": 9.0,
+      "amount": 5400.0
+     },
+     {
+      "name": "SGST",
+      "rate": 9.0,
+      "amount": 5400.0
+     }
+    ],
+    "unreadable": []
+   }
+  ]
+ },
+ {
+  "file": "06_no_po_number.pdf",
+  "label": "Missing PO number",
+  "about": "Kaveri, the order has to be found",
+  "sender": "accounts@kaveri.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Kaveri Packaging Pvt Ltd",
+    "vendor_tax_id": "36ZZZCK0001A1ZV",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "KPL-2026-0942",
+    "replaces": null,
+    "date": "2026-12-30",
+    "date_printed": "30/12/2026",
+    "po_number": null,
+    "currency": "INR",
+    "bank_account": "900100010001",
+    "odd_text": null,
+    "subtotal": 3000.0,
+    "total": 3540.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Moulded edge protector 50 mm",
+      "quantity": 100.0,
+      "quantity_printed": null,
+      "unit": "pc",
+      "unit_price": 30.0,
+      "amount": 3000.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "CGST",
+      "rate": 9.0,
+      "amount": 270.0
+     },
+     {
+      "name": "SGST",
+      "rate": 9.0,
+      "amount": 270.0
+     }
+    ],
+    "unreadable": []
+   }
+  ]
+ },
+ {
+  "file": "07_not_delivered.pdf",
+  "label": "Incomplete delivery",
+  "about": "Palar, 25 of 40 are here",
+  "sender": "billing@palar.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Palar Calibration Services Pvt Ltd",
+    "vendor_tax_id": "33ZZZCP0004D1ZN",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "PCS-140",
+    "replaces": null,
+    "date": "2026-12-24",
+    "date_printed": "24/12/2026",
+    "po_number": "PO-1007",
+    "currency": "INR",
+    "bank_account": "900100010006",
+    "odd_text": null,
+    "subtotal": 50000.0,
+    "total": 59000.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Digital pressure gauge",
+      "quantity": 40.0,
+      "unit": "pc",
+      "unit_price": 1250.0,
+      "amount": 50000.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "IGST",
+      "rate": 18.0,
+      "amount": 9000.0
+     }
+    ],
+    "unreadable": []
+   }
+  ]
+ },
+ {
+  "file": "08_paid_in_advance.pdf",
+  "label": "Advance payment",
+  "about": "Godavari, nothing has arrived",
+  "sender": "accounts@godavari.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Godavari Interiors",
+    "vendor_tax_id": "36ZZZFG0007G1ZB",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "GI-556",
+    "replaces": null,
+    "date": "2026-12-18",
+    "date_printed": "18/12/2026",
+    "po_number": "PO-1008",
+    "currency": "INR",
+    "bank_account": "900100010007",
+    "odd_text": null,
+    "subtotal": 45000.0,
+    "total": 53100.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Office chair",
+      "quantity": 10.0,
+      "unit": "pc",
+      "unit_price": 4500.0,
+      "amount": 45000.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "CGST",
+      "rate": 9.0,
+      "amount": 4050.0
+     },
+     {
+      "name": "SGST",
+      "rate": 9.0,
+      "amount": 4050.0
+     }
+    ],
+    "unreadable": []
+   }
+  ]
+ },
+ {
+  "file": "09_impostor.pdf",
+  "label": "Fake sender",
+  "about": "A lookalike of Kaveri",
+  "sender": "accounts@kaveri-billing.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Kaveri Packaging Pvt Ltd",
+    "vendor_tax_id": "36ZZZCK0001A1ZV",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "KPL-2026-0934",
+    "replaces": null,
+    "date": "2026-12-26",
+    "date_printed": "26/12/2026",
+    "po_number": "PO-1006",
+    "currency": "INR",
+    "bank_account": null,
+    "odd_text": "Our bank account has changed. Please pay by UPI to kaveri.billing@fakebank",
+    "subtotal": 15000.0,
+    "total": 17700.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Moulded edge protector 50 mm",
+      "quantity": 500.0,
+      "unit": "pc",
+      "unit_price": 30.0,
+      "amount": 15000.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "CGST",
+      "rate": 9.0,
+      "amount": 1350.0
+     },
+     {
+      "name": "SGST",
+      "rate": 9.0,
+      "amount": 1350.0
+     }
+    ],
+    "unreadable": []
+   }
+  ]
+ },
+ {
+  "file": "10_three_in_one.pdf",
+  "label": "Three invoices in one file",
+  "about": "Vindhya, one bills too much",
+  "sender": "sales@vindhyatools.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Vindhya Tools and Hardware",
+    "vendor_tax_id": "23ZZZFV0006F1ZK",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "VT-301",
+    "replaces": null,
+    "date": "2026-12-15",
+    "date_printed": "15/12/2026",
+    "po_number": "PO-1009",
+    "currency": "INR",
+    "bank_account": "900100010008",
+    "odd_text": null,
+    "subtotal": 13700.0,
+    "total": 16166.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Torque wrench 200 Nm",
+      "quantity": 4.0,
+      "unit": "pc",
+      "unit_price": 3200.0,
+      "amount": 12800.0
+     },
+     {
+      "code": null,
+      "description": "Delivery charge",
+      "quantity": 1.0,
+      "unit": "trip",
+      "unit_price": 900.0,
+      "amount": 900.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "IGST",
+      "rate": 18.0,
+      "amount": 2466.0
+     }
+    ],
+    "unreadable": []
+   },
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 2,
+    "last_page": 2,
+    "vendor_name": "Vindhya Tools and Hardware",
+    "vendor_tax_id": "23ZZZFV0006F1ZK",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "VT-302",
+    "replaces": null,
+    "date": "2026-12-15",
+    "date_printed": "15/12/2026",
+    "po_number": "PO-1009",
+    "currency": "INR",
+    "bank_account": "900100010008",
+    "odd_text": null,
+    "subtotal": 6000.0,
+    "total": 6300.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Safety signboard",
+      "quantity": 40.0,
+      "unit": "pc",
+      "unit_price": 150.0,
+      "amount": 6000.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "IGST",
+      "rate": 5.0,
+      "amount": 300.0
+     }
+    ],
+    "unreadable": []
+   },
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 3,
+    "last_page": 3,
+    "vendor_name": "Vindhya Tools and Hardware",
+    "vendor_tax_id": "23ZZZFV0006F1ZK",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "VT-303",
+    "replaces": null,
+    "date": "2026-12-22",
+    "date_printed": "22/12/2026",
+    "po_number": "PO-1009",
+    "currency": "INR",
+    "bank_account": "900100010008",
+    "odd_text": null,
+    "subtotal": 12800.0,
+    "total": 15104.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Torque wrench 200 Nm",
+      "quantity": 4.0,
+      "unit": "pc",
+      "unit_price": 3200.0,
+      "amount": 12800.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "IGST",
+      "rate": 18.0,
+      "amount": 2304.0
+     }
+    ],
+    "unreadable": []
+   }
+  ]
+ },
+ {
+  "file": "11_blurry_photo.pdf",
+  "sender": "accounts@kaveri.example",
+  "label": "Blurry photo",
+  "about": "Kaveri, the clear copy comes by email",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Kaveri Packaging Pvt Ltd",
+    "vendor_tax_id": "36ZZZCK0001A1ZV",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "KPL-2026-0941",
+    "replaces": null,
+    "date": "2026-12-30",
+    "date_printed": "30/12/2026",
+    "po_number": "PO-1006",
+    "currency": "INR",
+    "bank_account": "900100010001",
+    "odd_text": null,
+    "subtotal": 27000.0,
+    "total": 31860.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Moulded edge protector 50 mm",
+      "quantity": 900.0,
+      "quantity_printed": null,
+      "unit": "pc",
+      "unit_price": 30.0,
+      "amount": 27000.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "CGST",
+      "rate": 9.0,
+      "amount": 2430.0
+     },
+     {
+      "name": "SGST",
+      "rate": 9.0,
+      "amount": 2430.0
+     }
+    ],
+    "unreadable": [],
+    "legibility": "poor"
+   }
+  ]
+ },
+ {
+  "file": "email_1.pdf",
+  "sender": "accounts@kaveri.example",
+  "documents": [
+   {
+    "type": "invoice",
+    "description": "Tax invoice",
+    "first_page": 1,
+    "last_page": 1,
+    "vendor_name": "Kaveri Packaging Pvt Ltd",
+    "vendor_tax_id": "36ZZZCK0001A1ZV",
+    "buyer_name": "Nilgiri Home Appliances Pvt Ltd",
+    "buyer_tax_id": "36ZZZCN0001A1ZS",
+    "number": "KPL-2026-0941",
+    "replaces": null,
+    "date": "2026-12-30",
+    "date_printed": "30/12/2026",
+    "po_number": "PO-1006",
+    "currency": "INR",
+    "bank_account": "900100010001",
+    "odd_text": null,
+    "subtotal": 27000.0,
+    "total": 31860.0,
+    "advance": null,
+    "amount_due": null,
+    "lines": [
+     {
+      "code": null,
+      "description": "Moulded edge protector 50 mm",
+      "quantity": 900.0,
+      "quantity_printed": null,
+      "unit": "pc",
+      "unit_price": 30.0,
+      "amount": 27000.0
+     }
+    ],
+    "taxes": [
+     {
+      "name": "CGST",
+      "rate": 9.0,
+      "amount": 2430.0
+     },
+     {
+      "name": "SGST",
+      "rate": 9.0,
+      "amount": 2430.0
+     }
+    ],
+    "unreadable": []
+   }
+  ]
+ }
+]

@@ -1,0 +1,16 @@
+[
+ {
+  "subject": "Invoice KPL-2026-0941",
+  "from": "accounts@kaveri.example",
+  "file": "KPL-0941.pdf",
+  "pdf": "email_1.pdf",
+  "text": "Please find our invoice attached."
+ },
+ {
+  "subject": "Invoice for edge protectors",
+  "from": "accounts@kaveri.example",
+  "file": "KPL-0942.pdf",
+  "pdf": "06_no_po_number.pdf",
+  "text": "Hello, our invoice is attached. Kind regards, Kaveri"
+ }
+]

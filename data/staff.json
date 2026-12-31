@@ -1,0 +1,27 @@
+[
+ {
+  "id": "asha",
+  "name": "Asha Rao",
+  "title": "Accounts payable"
+ },
+ {
+  "id": "meera",
+  "name": "Meera Iyer",
+  "title": "Accounts payable lead"
+ },
+ {
+  "id": "kiran",
+  "name": "Kiran Das",
+  "title": "Warehouse"
+ },
+ {
+  "id": "arjun",
+  "name": "Arjun Shah",
+  "title": "Operations manager"
+ },
+ {
+  "id": "admin",
+  "name": "Admin",
+  "title": "Testing only, can change anything"
+ }
+]
