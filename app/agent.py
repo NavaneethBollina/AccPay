@@ -132,6 +132,13 @@ def look(real, data, got):
         elif other: x["twice"] = True
         else: x["alone"] = "same"       # the same model agreeing with itself is weaker, so a person still approves
 
+def worth_asking(x, data):
+    """Only a vendor of ours can quote one of our PO numbers, and a number that stands in the file's own text was read correctly."""
+    if not intake.find_vendor(x["doc"], list(db.memory["vendor"].values())): return False
+    try: words = "".join(pages.text_of(data, n) for n in range(x["first_page"] - 1, x["last_page"]))
+    except Exception: words = ""
+    return rules.plain(x["doc"]["po_number"]) not in rules.plain(words)
+
 def add(info, got, ai, data):
     """Every document in the file goes in together, and then the rules decide."""
     docs = got["documents"]; real = [x for x in docs if x["type"] != "other"]
@@ -140,7 +147,7 @@ def add(info, got, ai, data):
     for x in real: x["junk"] = bool(info.get("junk"))
     for x in real:                              # a PO number we don't know may simply have been misread, so a second AI model looks once
         ref, ours = x["doc"]["po_number"], {rules.plain(o["id"]) for o in desk.orders()}
-        if ref and rules.plain(ref) not in ours and (second := reader.second_look(data, x["first_page"], x["last_page"])) and rules.plain(second) in ours: x["doc"]["po_number"] = second; x["note"] = f"The PO number was first read as {ref}. A second AI model read {second}, which is ours."
+        if ref and rules.plain(ref) not in ours and worth_asking(x, data) and (second := reader.second_look(data, x["first_page"], x["last_page"])) and rules.plain(second) in ours: x["doc"]["po_number"] = second; x["note"] = f"The PO number was first read as {ref}. A second AI model read {second}, which is ours."
     with desk.LOCK:
         t = Change(); nos, lines, at = [], [], desk.stamp()
         for x in real:

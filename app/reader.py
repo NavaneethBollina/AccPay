@@ -130,7 +130,7 @@ def second_look(pdf, first, last):
     """Asks the backup model for the PO number alone, when the first answer matches no PO."""
     if not config.API_KEY: return None
     tell("The PO number matches nothing, so a second AI model is reading it")
-    try: return text(_ask([pages.png(pages.picture(pdf, n, 3)) for n in range(first - 1, last)], config.BACKUP, 25, PO_PROMPT, _obj({"po_number": _s}))[0]["po_number"])
+    try: return text(_ask([pages.png(pages.picture(pdf, n, 3)) for n in range(first - 1, last)], config.BACKUP, PATIENCE, PO_PROMPT, _obj({"po_number": _s}))[0]["po_number"])
     except Exception: return None
 
 def why_busy(e):

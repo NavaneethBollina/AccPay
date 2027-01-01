@@ -38,7 +38,7 @@ const unread = (why, i, o) => {
   return {
     at: stop,
     lost: false,
-    says: { off: early.length && !i.blurry ? early[0].say : '', wrong: '' },
+    says: { off: foggy(i) || !early.length ? '' : (early.find((t) => t.at === 2) || early[0]).say, wrong: '' },
     lines: [],
     pairs: [],
     marks: [stop < at ? [] : why === 'vendor' ? ['vendor'] : why === 'order' ? ['po'] : [], 'hold'],
@@ -180,6 +180,8 @@ const PLACES = ['sender', 'vendor', 'buyer', 'number', 'date', 'po', 'lines', 's
 const GLOW = { live: ['#dfe9fd', 'inset 0 0 0 2px #1857d6'], hold: ['#ffeec7', 'inset 0 0 0 2px #a85a00'], bad: ['#fde0dc', 'inset 0 0 0 2px #b3281e'] };
 const CROSS = 'M7.5 7.5l9 9M16.5 7.5l-9 9';
 const openTone = (i) => i.tone === 'hold' || i.tone === 'ready' || i.tone === 'bad';
+// Held because of the picture itself. A clear picture billed to somebody else isn't.
+const foggy = (i) => i.blurry && (i.unclear || !(i.early || []).some((t) => t.at === 2));
 const nobody = (o) => o.vendor === 'Unknown vendor';
 const nick = (o) => (nobody(o) ? 'the sender' : o.vendor.split(' ')[0]);
 const IGROUPS = {
@@ -1384,9 +1386,9 @@ class App {
         formTitle: `Email ${name}`,
         formText: 'The app writes it from what the checks found. You send it from your own email.',
         mailTo: rec.email || i.from || 'the sender',
-        mailSubject: i.blurry && !i.slip ? `Clear copy needed: ${i.printed === '' ? 'your invoice' : `invoice ${i.no}`}` : `Correction needed: ${i.printed === '' ? 'your invoice' : `invoice ${i.no}`}`,
+        mailSubject: foggy(i) && !i.slip ? `Clear copy needed: ${i.printed === '' ? 'your invoice' : `invoice ${i.no}`}` : `Correction needed: ${i.printed === '' ? 'your invoice' : `invoice ${i.no}`}`,
         mail:
-          i.blurry && !i.slip
+          foggy(i) && !i.slip
             ? `${nobody(o) ? 'Hello' : `Dear ${o.vendor} team`},\n\nThank you for ${i.printed === '' ? 'your invoice' : `invoice ${i.no}`}. The copy we received isn’t clear enough to read safely.\n\nPlease send it again as the original PDF, or as a sharp scan.\n\nRegards,\n${PEOPLE.find((u) => u.id === who).name}\n${this.state.company.name}`
             : `${nobody(o) ? 'Hello' : `Dear ${o.vendor} team`},\n\nThank you for ${i.printed === '' ? 'your invoice' : `invoice ${i.no}`}. One thing needs correcting before we can pay it:\n\n${now.says && (now.says.off || (now.lost || loose ? 'It doesn’t show one of our purchase order numbers. Please add the number we gave you.' : now.says.wrong))}\n\nPlease send a corrected invoice.\n\nRegards,\n${PEOPLE.find((u) => u.id === who).name}\n${this.state.company.name}`,
         formActs: [
@@ -1583,16 +1585,17 @@ class App {
       reject = btn('Reject invoice', openAct('reject')),
       base = { color: A2[1], icon: A2[2] };
     const early = (i.early || []).map((t) => t.say).join(' ');
-    if (i.blurry && !i.slip)
+    const theirs = (i.early || []).find((t) => t.at === 2 && why !== 'credit'),
+      apart = !i.unclear && (i.early || []).find((t) => t.at === 1); // a clear picture that was read in two different ways
+    if (i.blurry && !i.slip && !(apart && theirs))
       return {
         ...base,
         label: 'On hold',
-        t: 'The picture isn’t clear enough',
+        t: apart ? apart.t : 'The picture isn’t clear enough',
         more: early,
         n: `Ask for a clear copy, or reject it.${either}`,
         acts: [btn(`Email ${name}`, openAct('ask'), true), reject],
       };
-    const theirs = (i.early || []).find((t) => t.at === 2 && why !== 'credit');
     if (i.slip && !theirs)
       return {
         ...base,

@@ -114,3 +114,8 @@ def test_a_dollar_sign_is_not_shown_as_rupees():
 def test_a_long_list_of_missing_details_is_cut_short():
     from app import intake; assert intake.cannot_read(["number", "date", "total", "lines", "taxes", "vendor_name"]) == "Most of the details, such as the invoice number, invoice date and total, are missing or can’t be read."
     assert intake.cannot_read(["number"]) == "The invoice number is missing or can’t be read." and intake.cannot_read(["number", "total"]) == "The invoice number and total are missing or can’t be read."
+def test_a_strangers_po_number_costs_no_extra_time(monkeypatch):
+    """A second model is only asked about a PO number when the vendor is ours and the number isn't in the file's own text."""
+    from app import intake; x = {"first_page": 1, "last_page": 1, "doc": read(vendor_name="Brightline Stationers", vendor_tax_id=None, po_number="PO-7781")}; assert not agent.worth_asking(x, photo(page()))
+    x["doc"] = read(po_number="PO-1O06"); assert agent.worth_asking(x, photo(page()))
+    monkeypatch.setattr(agent.pages, "text_of", lambda *a: "Order PO-7781"); x["doc"] = read(po_number="PO-7781"); assert not agent.worth_asking(x, photo(page()))
