@@ -55,7 +55,7 @@ def test_blurry_fraud_shows_both(): no = arrive(data=BLUR(), bank_account="90010
 # --- the second AI reading ---
 @pytest.fixture
 def second(monkeypatch):
-    def use(answer): monkeypatch.setattr(reader, "mode", lambda: "test"); monkeypatch.setattr(reader, "second_look", lambda *a: None); monkeypatch.setattr(reader, "read_again", lambda data: answer and reader.clean({"documents": [answer]}, 1))
+    def use(answer, other=True): monkeypatch.setattr(reader, "mode", lambda: "test"); monkeypatch.setattr(reader, "second_look", lambda *a: None); monkeypatch.setattr(reader, "read_again", lambda data: (reader.clean({"documents": [answer]}, 1), other) if answer else (None, False))
     return use
 def test_two_readings_that_agree(second): second(read()); no = arrive(data=photo(page())); assert find(no)["tone"] == "ok" and "second AI model read the same" in checks(no)[1]["say"]
 @pytest.mark.parametrize("change,word", [(dict(total=3640), "total"), (dict(bank_account="900100010007"), "bank account"), (dict(number="R-7"), "invoice number"), (dict(line=dict(quantity=180)), "lines"), (dict(buyer_name="Malabar Kitchens"), "billed to")])
@@ -88,7 +88,19 @@ def test_right_reading_needs_no_second_look(monkeypatch): i = misread(monkeypatc
 @pytest.mark.parametrize("wrong", [dict(number="KPL-8"), dict(bank_account="900100010007"), dict(buyer_name="Nilgri Home Appliances Pvt Ltd")])
 def test_second_model_puts_a_misread_right(monkeypatch, wrong): i = misread(monkeypatch, True, **wrong); assert i["printed"] == "KPL-9" and i["tone"] == "ok" and "misread" in i["notes"][0]
 def test_misread_by_both_is_held(monkeypatch): i = misread(monkeypatch, False, number="KPL-8"); assert i["tone"] == "hold" and "invoice number" in i["why"] and i["x"]["checks"][1]["state"] == "hold"
-def test_a_slow_second_model_is_not_waited_for_twice(monkeypatch):
-    tries = []; clock = iter([0, 41]); monkeypatch.setattr(config, "API_KEY", "k"); monkeypatch.setattr(reader.time, "perf_counter", lambda: next(clock))
-    def late(*a): tries.append(1); raise TimeoutError
-    monkeypatch.setattr(reader, "_ask", late); assert reader.read_again(photo(page())) is None and len(tries) == 1
+def test_someone_elses_name_is_spelled_as_printed(monkeypatch):
+    """Malabar was read as Malbar. It is still not ours, and no second reading is needed to say so."""
+    data = studio.draw({"vendor_name": "Malnad Traders", "buyer_name": "Malabar Kitchens Pvt Ltd", "buyer_address": "4 Sea Road, Kochi, India", "number": "MT-1", "date": "20/12/2026", "currency": "INR", "lines": [{"item": "Tape", "quantity": 1, "unit": "pc", "unit_price": 3000, "amount": 3000}], "taxes": read()["taxes"], "subtotal": 3000, "total": 3540})
+    doc = read(vendor_name="Malnad Traders", vendor_tax_id=None, number="MT-1", po_number=None, bank_account=None, buyer_name="Malbar Kitchens Pvt Ltd", buyer_tax_id=None); ASKED.clear(); monkeypatch.setattr(config, "API_KEY", "k"); monkeypatch.setattr(reader, "_ask", lambda shots, model, *a: ASKED.append(model) or ({"documents": [doc]}, None))
+    i = find(wait(agent.receive(data, "a.pdf", "x@malnad.example"))[0]); assert len(ASKED) == 1 and [t["say"] for t in i["trouble"]] == ["It is billed to Malabar Kitchens Pvt Ltd, not to Nilgiri Home Appliances Pvt Ltd."]
+def test_our_name_is_never_filled_in_from_the_text(): assert reader.spelled("Nilgri Home Appliances Pvt Ltd", "Bill to\nNilgiri Home Appliances Pvt Ltd\n") == "Nilgiri Home Appliances Pvt Ltd"      # so agent.look doesn't use it for our own name
+def test_when_the_other_model_is_away_the_main_one_reads_again(monkeypatch):
+    tried = []; monkeypatch.setattr(config, "API_KEY", "k")
+    def ask(shots, model, *a):
+        tried.append(model)
+        if model == config.BACKUP: raise TimeoutError
+        return {"documents": [read()]}, None
+    monkeypatch.setattr(reader, "_ask", ask); docs, other = reader.read_again(photo(page())); assert tried == [config.BACKUP, config.MODEL] and docs and not other
+    monkeypatch.setattr(reader, "_ask", lambda *a: 1 / 0); assert reader.read_again(photo(page())) == (None, False)
+def test_same_model_twice_still_needs_a_person(second): second(read(), False); i = find(arrive(data=photo(page()))); assert i["tone"] == "ready" and "same AI model" in " ".join(i["notes"])
+def test_same_model_disagreeing_with_itself_is_held(second): second(read(total=3640), False); assert find(arrive(data=photo(page())))["tone"] == "hold"

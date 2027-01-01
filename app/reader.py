@@ -1,9 +1,10 @@
 """The only place AI is used: finding the invoices in a file and reading their fields. It never decides anything."""
-import hashlib, json, re, threading, time
+import hashlib, json, logging, re, threading, time
 from difflib import SequenceMatcher
 from . import config, pdf as pages
 from .money import number
 
+log = logging.getLogger("reader")
 TEXT = "vendor_name vendor_tax_id buyer_name buyer_tax_id number replaces date date_printed po_number currency bank_account odd_text".split()
 MONEY = "subtotal total advance amount_due".split()
 LEGIBLE = ["clear", "partly", "poor"]
@@ -81,16 +82,22 @@ def read(pdf):
 def shots_of(pdf): return [pages.png(pages.picture(pdf, n, 3 if pages.is_picture(pdf, n) else 2.2)) for n in range(pages.page_count(pdf))]     # photos are shown larger
 
 def read_again(pdf):
-    """A second reading, by the other AI model, which isn't told what the first one saw. None when it doesn't answer in time.
-    It is tried once more only after a quick error, so a slow model never keeps an invoice waiting for long."""
-    if not config.API_KEY: return None
-    shots, began = shots_of(pdf), time.perf_counter()
-    for wait in (0, 3):
-        time.sleep(wait)
-        try: return clean(_ask(shots, config.BACKUP, 40, PROMPT, SCHEMA)[0], pages.page_count(pdf))
-        except Exception:
-            if time.perf_counter() - began > 10: return None
-    return None
+    """A second reading that isn't told what the first one saw: (documents, whether the other AI model read it). The other model is asked first.
+    If it doesn't answer, the main model reads a larger picture afresh. (None, False) when neither answers."""
+    if not config.API_KEY: return None, False
+    for model, scale, limit in ((config.BACKUP, 2.6, 25), (config.MODEL, 3.6, 25)):
+        try: return clean(_ask([pages.png(pages.picture(pdf, n, scale)) for n in range(pages.page_count(pdf))], model, limit, PROMPT, SCHEMA)[0], pages.page_count(pdf)), model == config.BACKUP != config.MODEL
+        except Exception as e: log.warning("second reading by %s failed: %s", model, why_busy(e) if _busy(e) else type(e).__name__)
+    return None, False
+
+def spelled(name, words):
+    """The name as the file itself spells it, when the AI got a letter or two wrong. Otherwise the name as it was read."""
+    plain = lambda v: re.sub(r"[\W_]", "", v.upper()); size, best = len((name or "").split()), (0, name)
+    for line in words.splitlines():
+        parts = line.split()
+        for k in range(len(parts) - size + 1) if size else ():
+            text = " ".join(parts[k:k + size]); best = max(best, (SequenceMatcher(None, plain(name), plain(text)).ratio(), text))
+    return best[1] if best[0] >= .88 else name
 
 def missing(doc, words):
     """Key figures the AI gave that are nowhere in the file's own text, so they were misread. "words" is the text of a normal PDF."""
@@ -132,7 +139,7 @@ def _ask(shots, model, limit, prompt, schema):
     from google.genai import types
     client = genai.Client(api_key=config.API_KEY, http_options=types.HttpOptions(timeout=limit * 1000))
     reply = client.models.generate_content(model=model, contents=[*[types.Part.from_bytes(data=s, mime_type="image/png") for s in shots], prompt],
-        config=types.GenerateContentConfig(response_mime_type="application/json", response_json_schema=schema))
+        config=types.GenerateContentConfig(response_mime_type="application/json", response_json_schema=schema, **({"thinking_config": types.ThinkingConfig(thinking_level="low")} if model == config.BACKUP else {})))      # it only has to copy, and thinking longer makes it too slow
     if not reply.text: raise ReadError("Gemini returned an empty answer")
     u = reply.usage_metadata
     return json.loads(reply.text), ({"sent": u.prompt_token_count, "received": u.candidates_token_count} if u else None)

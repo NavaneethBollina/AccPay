@@ -40,4 +40,7 @@ for name in ("Malabar Kitchens Pvt Ltd", None):
     data = studio.draw({"vendor_name": "Kaveri Packaging Pvt Ltd", "buyer_name": name or "", "number": "KPL-1", "date_printed": "20/12/2026", "currency": "INR", "bank_account": "900100010001", "lines": lines, "taxes": [], "subtotal": 500, "total": 500})
     try: got = reader.read(data)["documents"][0]["doc"]["buyer_name"]; tell(SAME(got, name), "billed to " + (name or "nobody"), f"  read {got or 'nothing'}")
     except Exception as e: tell(False, "billed to " + (name or "nobody"), f"  failed: {str(e).splitlines()[0][:200]}")
+# Photos and scans are read twice. This shows whether the other model answers on your plan.
+began = time.time(); docs, other = reader.read_again((config.SAMPLES / "05_duplicate_scan.pdf").read_bytes())
+tell(docs is not None and docs[0]["doc"]["number"] == "DFS 1042", "second reading of a scan", f"  by {config.BACKUP if other else config.MODEL} in {time.time() - began:.0f}s" + ("" if other else f". {config.BACKUP} didn't answer, so a person approves photos") if docs else "  no answer")
 print(f"\n{total - wrong} of {total} read correctly."); sys.exit(bool(wrong))

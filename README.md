@@ -1,4 +1,4 @@
-# accpay, version 7
+# accpay, version 7.1
 
 accpay checks a company’s invoices before they are paid. An invoice comes in as a PDF or photo, by email or upload. AI reads it, fixed rules check it against the vendor record, the purchase order and what has arrived, and the app approves it, holds it or passes it to a person. Every step can be watched live.
 

@@ -84,7 +84,7 @@ def read(i, data, answer):
     reader.here.tell = lambda text: tell(i, text)
     pics = measure(data); extra = {"pics": pics}
     if pics and not any(pics.values()) and reader.mode() != "sample" and not known(hashlib.sha256(data).hexdigest()):      # a clear photo or scan: both models read it at the same time
-        box = {}; th = threading.Thread(target=lambda: box.update(got=reader.read_again(data)), daemon=True); th.start(); extra["second"] = lambda: (th.join(), box.get("got"))[1]
+        box = {}; th = threading.Thread(target=lambda: box.update(got=reader.read_again(data)), daemon=True); th.start(); extra["second"] = lambda: (th.join(), box.get("got") or (None, False))[1]
     for attempt in (1, 2):
         if not READING.acquire(blocking=False): tell(i, "Waiting for its turn to be read"); READING.acquire()
         try: return reader.read(data) | extra
@@ -98,34 +98,39 @@ def measure(data):
     except Exception: log.exception("the picture could not be measured"); return {n: "ai" for n in range(pages.page_count(data))}
 
 def look(real, data, got):
-    """Notes how far each reading can be trusted. The app measures pictures itself and has a second AI model read them, without telling it
-    what the first one saw. In a normal PDF, the key figures must be in the file's own text. Anything unclear or different is held for a person."""
-    pics = got["pics"] if "pics" in got else measure(data); live, other, asked = reader.mode() != "sample", None, False
+    """Notes how far each reading can be trusted. The app measures pictures itself and has them read a second time, without telling the AI
+    what the first reading was. In a normal PDF, the key figures must be in the file's own text. Anything unclear or different is held for a person."""
+    pics = got["pics"] if "pics" in got else measure(data); live, known = reader.mode() != "sample", {}
     def second():
-        nonlocal other, asked
-        if not asked:
-            asked = True; reader.tell("A second AI model is reading it as well"); other = got["second"]() if got.get("second") else reader.read_again(data)
-            if other is not None: other = [y for y in other if y["type"] != "other"]
-        return other
+        """(documents, whether the other AI model read them)"""
+        if not known:
+            reader.tell("It is being read a second time, to be sure"); docs, other = got["second"]() if got.get("second") else reader.read_again(data)
+            known.update(docs=None if docs is None else [y for y in docs if y["type"] != "other"], other=other)
+        return known["docs"], known["other"]
     for n, x in enumerate(real):
         mine = range(x["first_page"] - 1, x["last_page"]); photo = any(k in pics for k in mine); said = x["legibility"]
         x["unclear"] = next((pics[k] for k in mine if pics.get(k)), "ai" if said == "poor" or photo and said != "clear" else "")
-        try: words = "" if photo else "".join(pages.text_of(data, k) for k in mine)
+        try: words = "" if photo else "\n".join(pages.text_of(data, k) for k in mine)
         except Exception: words = ""
-        if len(words) > 100 and live and not x["unclear"] and (gone := reader.missing(x["doc"], words)):       # misread: another reading may have it right
-            y = (second() or [])[n] if len(second() or []) == len(real) else None
-            if y and not reader.missing(y["doc"], words): x["doc"] = y["doc"]; x["note"] = f"The {intake.both(dict.fromkeys(reader.SAID[k] for k in gone))} was first misread, and corrected by a second AI model."
-            else: x["misread"] = list(dict.fromkeys(reader.SAID[k] for k in gone))
+        if len(words) > 100 and live and not x["unclear"] and reader.missing(x["doc"], words):       # misread: another reading may have it right
+            name = reader.spelled(x["doc"]["buyer_name"], words)
+            if not intake.ours(name, db.COMPANY): x["doc"]["buyer_name"] = name       # only the spelling of somebody else's name
+            if gone := reader.missing(x["doc"], words):
+                docs, _ = second(); y = docs[n] if docs and len(docs) == len(real) else None; names = list(dict.fromkeys(reader.SAID[k] for k in gone))
+                if y and not reader.missing(y["doc"], words): x["doc"] = y["doc"]; x["note"] = f"The {intake.both(names)} {'was' if len(names) == 1 else 'were'} misread at first. A second reading matches the file’s own text."
+                else: x["misread"] = names
         x["stranger"] = len(words) > 100 and intake.norm(intake.company_name(db.COMPANY["name"])) not in intake.norm(words)      # our name has to be in the file itself, not just in what the AI said
         if not photo or x["unclear"] or not live: continue
-        if second() is None: x["alone"] = True; continue
-        y = other[n] if len(other) == len(real) else None
+        docs, other = second()
+        if docs is None: x["alone"] = "none"; continue
+        y = docs[n] if len(docs) == len(real) else None
         if y is None: x["doubt"] = ["number of invoices in the file"]; continue
         ref, his, ours = x["doc"]["po_number"], y["doc"]["po_number"], {rules.plain(o["id"]) for o in desk.orders()}
-        if his and rules.plain(his) in ours and rules.plain(ref) not in ours: x["doc"]["po_number"] = his; x["note"] = f"The PO number was first read as {ref or 'missing'}. A second AI model read {his}, which is ours."
+        if his and rules.plain(his) in ours and rules.plain(ref) not in ours: x["doc"]["po_number"] = his; x["note"] = f"The PO number was first read as {ref or 'missing'}. A second reading found {his}, which is ours."
         if y["legibility"] == "poor": x["unclear"] = "ai"
         elif doubt := reader.differ(x["doc"], y["doc"]): x["doubt"] = doubt
-        else: x["twice"] = True
+        elif other: x["twice"] = True
+        else: x["alone"] = "same"       # the same model agreeing with itself is weaker, so a person still approves
 
 def add(info, got, ai, data):
     """Every document in the file goes in together, and then the rules decide."""

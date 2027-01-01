@@ -1266,13 +1266,15 @@ class App {
         icon: A2[2],
         t: now.off.t,
         more: now.says.off,
-        n: i.blurry
-          ? `Check every figure against the picture, or ask ${name} for a clear copy.${either}`
-          : now.off.same
-            ? `Say whether it is the same item.${either}`
-            : now.off.sums
-              ? `Compare them with the invoice, and correct anything the AI misread.${either}`
-              : `Ask ${name} for a corrected invoice.${either}`,
+        n: i.slip
+          ? `Check every figure against the file, and correct what was misread.${either}`
+          : i.blurry
+            ? `Check every figure against the picture, or ask ${name} for a clear copy.${either}`
+            : now.off.same
+              ? `Say whether it is the same item.${either}`
+              : now.off.sums
+                ? `Compare them with the invoice, and correct anything the AI misread.${either}`
+                : `Ask ${name} for a corrected invoice.${either}`,
         acts: i.blurry
           ? [btn('Check AI reading', () => this.openFix(i), true), btn(`Email ${name}`, openAct('ask')), btn('Reject invoice', openAct('reject'))]
           : now.off.same
@@ -1380,10 +1382,11 @@ class App {
         formTitle: `Email ${name}`,
         formText: 'The app writes it from what the checks found. You send it from your own email.',
         mailTo: rec.email || i.from || 'the sender',
-        mailSubject: i.blurry ? `Clear copy needed: invoice ${i.no}` : `Correction needed: invoice ${i.no}`,
-        mail: i.blurry
-          ? `Dear ${o.vendor} team,\n\nThank you for invoice ${i.no}. The copy we received isn’t clear enough to read safely.\n\nPlease send it again as the original PDF, or as a sharp scan.\n\nRegards,\n${PEOPLE.find((u) => u.id === who).name}\n${this.state.company.name}`
-          : `Dear ${o.vendor} team,\n\nThank you for invoice ${i.no}. One thing needs correcting before we can pay it:\n\n${now.says && (now.says.off || (now.lost || loose ? 'It doesn’t show one of our purchase order numbers. Please add the number we gave you.' : now.says.wrong))}\n\nPlease send a corrected invoice.\n\nRegards,\n${PEOPLE.find((u) => u.id === who).name}\n${this.state.company.name}`,
+        mailSubject: i.blurry && !i.slip ? `Clear copy needed: invoice ${i.no}` : `Correction needed: invoice ${i.no}`,
+        mail:
+          i.blurry && !i.slip
+            ? `Dear ${o.vendor} team,\n\nThank you for invoice ${i.no}. The copy we received isn’t clear enough to read safely.\n\nPlease send it again as the original PDF, or as a sharp scan.\n\nRegards,\n${PEOPLE.find((u) => u.id === who).name}\n${this.state.company.name}`
+            : `Dear ${o.vendor} team,\n\nThank you for invoice ${i.no}. One thing needs correcting before we can pay it:\n\n${now.says && (now.says.off || (now.lost || loose ? 'It doesn’t show one of our purchase order numbers. Please add the number we gave you.' : now.says.wrong))}\n\nPlease send a corrected invoice.\n\nRegards,\n${PEOPLE.find((u) => u.id === who).name}\n${this.state.company.name}`,
         formActs: [
           btn(
             this.state.copied ? 'Copied' : 'Copy email',
@@ -1578,7 +1581,7 @@ class App {
       reject = btn('Reject invoice', openAct('reject')),
       base = { color: A2[1], icon: A2[2] };
     const early = (i.early || []).map((t) => t.say).join(' ');
-    if (i.blurry)
+    if (i.blurry && !i.slip)
       return {
         ...base,
         label: 'On hold',
@@ -1588,6 +1591,15 @@ class App {
         acts: [btn(`Email ${name}`, openAct('ask'), true), reject],
       };
     const theirs = (i.early || []).find((t) => t.at === 2 && why !== 'credit');
+    if (i.slip && !theirs)
+      return {
+        ...base,
+        label: 'On hold',
+        t: 'The AI misread part of it',
+        more: early,
+        n: `Compare it with the file. Ask for a new copy, or reject it.${either}`,
+        acts: [btn(`Email ${name}`, openAct('ask'), true), reject],
+      };
     if (theirs)
       return {
         ...base,

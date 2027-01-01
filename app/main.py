@@ -82,7 +82,7 @@ def signout(request: Request, response: Response):
 
 # --- everything the screens show ---
 HIDDEN = {"read", "seq", "trouble", "gap"}
-def shown(i): return {k: v for k, v in i.items() if k not in HIDDEN} | {"mark": desk.mark(i), "blurry": desk.unclear(i), "early": [{k: t[k] for k in ("at", "t", "say")} for t in i.get("trouble") or [] if t["at"] <= 2]}
+def shown(i): return {k: v for k, v in i.items() if k not in HIDDEN} | {"mark": desk.mark(i), "blurry": desk.unclear(i), "slip": any(t.get("slip") for t in i.get("trouble") or []), "early": [{k: t[k] for k in ("at", "t", "say")} for t in i.get("trouble") or [] if t["at"] <= 2]}
 @app.get("/api/state")
 def state(v: int = -1, u=Me):
     """The page asks every few seconds. If nothing changed since version v, the answer is only that."""

@@ -135,7 +135,7 @@ class Change:
         for o, i, _ in everything(self):
             if was.get(i["no"]) == i["tone"] or rules.by_person(i) or i["tone"] == "no" and i["status"] != "Rejected by the app" or not o and i["tone"] != "hold": continue
             did = {"ok": "approved", "ready": "passed to a person", "no": "rejected"}.get(i["tone"], "put on hold"); cur = o["cur"] if o else db.memory["loose"].get(i["no"], {}).get("cur") or "INR"
-            auto.append(entry(at, AGENT, did, i["no"] + (f", {money(i['total'], cur)}" if i["total"] else "") + ("" if i["tone"] == "ok" else f". {(i['why'] or 'A person has to look at it').rstrip('.')}"), {"inv": i["no"]}))
+            auto.append(entry(at, AGENT, did, i["no"] + (f", {money(i['total'], cur)}" if i["total"] else "") + ("" if i["tone"] == "ok" else f". {(i['why'] or next((t['say'] for t in i.get('trouble') or []), 'A person has to look at it')).rstrip('.')}"), {"inv": i["no"]}))
         changes = {k: v for k, v in self.new.items() if v != db.memory[k[0]].get(k[1])}
         db.write(changes, [*([entry(at, who, what, detail, ref)] if what else []), *extra, *auto]); version += 1
 
