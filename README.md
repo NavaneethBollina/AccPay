@@ -1,4 +1,4 @@
-# accpay, version 6
+# accpay, version 7
 
 accpay checks a company’s invoices before they are paid. An invoice comes in as a PDF or photo, by email or upload. AI reads it, fixed rules check it against the vendor record, the purchase order and what has arrived, and the app approves it, holds it or passes it to a person. Every step can be watched live.
 
@@ -34,7 +34,11 @@ Sign in with a username from the table below. On your own computer the password 
 2. Create an app password at https://myaccount.google.com/apppasswords
 3. Put both in `.env` as `AGENT_EMAIL` and `AGENT_EMAIL_PASSWORD`, then restart the app.
 
-The app then checks the inbox every 20 seconds. **Send a sample email** on the Inbox screen works without one.
+The app then checks the inbox every 20 seconds. It takes every unread email, with or without a subject, and looks in Spam as well, because Gmail often puts emails with no subject there. An invoice found in Spam always goes to a person.
+
+Run only one copy of the app with the same inbox. Whichever copy sees an email first takes it, and an email you have already opened in Gmail is not picked up.
+
+ **Send a sample email** on the Inbox screen works without one.
 
 ## Put it online (Render)
 

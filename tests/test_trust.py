@@ -75,5 +75,20 @@ def test_the_real_reading_path(monkeypatch):
     for d in (one, two): d["legibility"] = "clear"
     def ask(shots, model, limit, prompt, schema): asked.append((model, prompt)); return {"documents": [one if model == config.MODEL else two]}, None
     monkeypatch.setattr(config, "API_KEY", "k"); monkeypatch.setattr(reader, "_ask", ask)
-    no = wait(agent.receive(photo(page()), "photo.jpg", "accounts@kaveri.example"))[0]; assert [m for m, _ in asked] == [config.MODEL, config.BACKUP] and asked[0][1] == asked[1][1]; assert find(no)["tone"] == "hold" and "bank account" in find(no)["why"]
-    asked.clear(); wait(agent.receive((config.SAMPLES / "email_1.pdf").read_bytes(), "a.pdf", "accounts@kaveri.example")); assert len(asked) == 1        # a normal PDF is read once
+    no = wait(agent.receive(photo(page()), "photo.jpg", "accounts@kaveri.example"))[0]; assert sorted(m for m, _ in asked) == sorted([config.MODEL, config.BACKUP]) and asked[0][1] == asked[1][1]; assert find(no)["tone"] == "hold" and "bank account" in find(no)["why"]
+
+# --- a normal PDF carries its own text, so a misread figure can be caught ---
+ASKED = []
+def misread(monkeypatch, second, **wrong):
+    """The first model misreads something in a sharp PDF."""
+    ASKED.clear(); right = read(number="KPL-9"); data = studio.draw({"vendor_name": "Kaveri Packaging Pvt Ltd", "vendor_tax_id": right["vendor_tax_id"], "tax_label": "GSTIN", "buyer_name": right["buyer_name"], "buyer_address": "Plot 14, Test Estate, Hyderabad, India", "buyer_tax_id": right["buyer_tax_id"], "number": "KPL-9", "date": right["date_printed"], "po_number": right["po_number"], "currency": "INR", "bank_account": right["bank_account"], "lines": [{**l, "item": l["description"]} for l in right["lines"]], "taxes": right["taxes"], "subtotal": right["subtotal"], "total": right["total"]})
+    monkeypatch.setattr(config, "API_KEY", "k"); monkeypatch.setattr(reader, "_ask", lambda shots, model, *a: ASKED.append(model) or ({"documents": [{**right, **wrong} if model == config.MODEL or not second else right]}, None))
+    return find(wait(agent.receive(data, "a.pdf", "accounts@kaveri.example"))[0])
+def test_right_reading_needs_no_second_look(monkeypatch): i = misread(monkeypatch, True); assert i["tone"] == "ok" and not i.get("notes") and len(ASKED) == 1
+@pytest.mark.parametrize("wrong", [dict(number="KPL-8"), dict(bank_account="900100010007"), dict(buyer_name="Nilgri Home Appliances Pvt Ltd")])
+def test_second_model_puts_a_misread_right(monkeypatch, wrong): i = misread(monkeypatch, True, **wrong); assert i["printed"] == "KPL-9" and i["tone"] == "ok" and "misread" in i["notes"][0]
+def test_misread_by_both_is_held(monkeypatch): i = misread(monkeypatch, False, number="KPL-8"); assert i["tone"] == "hold" and "invoice number" in i["why"] and i["x"]["checks"][1]["state"] == "hold"
+def test_a_slow_second_model_is_not_waited_for_twice(monkeypatch):
+    tries = []; clock = iter([0, 41]); monkeypatch.setattr(config, "API_KEY", "k"); monkeypatch.setattr(reader.time, "perf_counter", lambda: next(clock))
+    def late(*a): tries.append(1); raise TimeoutError
+    monkeypatch.setattr(reader, "_ask", late); assert reader.read_again(photo(page())) is None and len(tries) == 1

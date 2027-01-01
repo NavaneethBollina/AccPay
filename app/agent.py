@@ -11,9 +11,9 @@ def path(sha): return config.RUNTIME / "files" / f"{sha}.pdf"
 def store(data): sha = hashlib.sha256(data).hexdigest(); p = path(sha); p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(data); return sha
 def bump(): desk.version += 1
 
-def receive(data, name, sender="", via="email", who="", spoof=False, answer=None, again=False, wait=False, hold_mail=None):
+def receive(data, name, sender="", via="email", who="", spoof=False, answer=None, again=False, wait=False, junk=False, hold_mail=None):
     """Stores the file and starts work. Returns the job, which the page can watch."""
-    sha = store(data); info = {"sha": sha, "file": clean(name, 120) or "invoice.pdf", "from": sender, "via": via, "who": who, "spoof": spoof, "again": again, "tries": 0}
+    sha = store(data); info = {"sha": sha, "file": clean(name, 120) or "invoice.pdf", "from": sender, "via": via, "who": who, "spoof": spoof, "junk": junk, "again": again, "tries": 0}
     with desk.LOCK:
         t = Change(); i = str(t.seq()); t.get("meta", "waiting")[i] = info
         if hold_mail: t.get("mail", hold_mail)["jobs"].append(i)
@@ -82,36 +82,47 @@ def work(i, info, answer):
 def read(i, data, answer):
     if answer and reader.mode() == "sample": return {"documents": reader.clean({"documents": [answer]}, 1), "model": "sample", "seconds": 0}
     reader.here.tell = lambda text: tell(i, text)
+    pics = measure(data); extra = {"pics": pics}
+    if pics and not any(pics.values()) and reader.mode() != "sample" and not known(hashlib.sha256(data).hexdigest()):      # a clear photo or scan: both models read it at the same time
+        box = {}; th = threading.Thread(target=lambda: box.update(got=reader.read_again(data)), daemon=True); th.start(); extra["second"] = lambda: (th.join(), box.get("got"))[1]
     for attempt in (1, 2):
         if not READING.acquire(blocking=False): tell(i, "Waiting for its turn to be read"); READING.acquire()
-        try: return reader.read(data)
+        try: return reader.read(data) | extra
         except Exception as e:
             if attempt == 2 or isinstance(e, reader.Busy) or reader.mode() == "sample": raise
         finally: READING.release()
 
-def look(real, data):
-    """Notes how far each reading can be trusted. The app measures the picture itself, and a second AI model reads every photo and scan
-    without knowing what the first one saw. Anything unclear, or read differently, is held for a person."""
-    pics = {}
-    for x in real:
-        mine = range(x["first_page"] - 1, x["last_page"])
-        try: pics.update({n: pages.unclear(data, n) for n in mine if pages.is_picture(data, n)}); words = "".join(pages.text_of(data, n) for n in mine if n not in pics)
-        except Exception: log.exception("the picture could not be measured"); pics.update(dict.fromkeys(mine, "ai")); words = ""
-        photo = any(n in pics for n in mine); said = x["legibility"]
-        x["unclear"] = next((pics[n] for n in mine if pics.get(n)), "ai" if said == "poor" or photo and said != "clear" else "")
-        x["stranger"] = not photo and len(words) > 100 and intake.norm(intake.company_name(db.COMPANY["name"])) not in intake.norm(words)      # our name has to be in the file itself, not just in what the AI said
-    check = [x for x in real if not x["unclear"] and any(n in pics for n in range(x["first_page"] - 1, x["last_page"]))]
-    if not check or reader.mode() == "sample": return
-    other = reader.read_again(data)
-    if other is None:
-        for x in check: x["alone"] = True
-        return
-    other = [y for y in other if y["type"] != "other"]
-    for x in check:
-        y = other[real.index(x)] if len(other) == len(real) else None
+def measure(data):
+    """{page: why it isn't clear} for the pages that are photos or scans. Other pages are left out."""
+    try: return {n: pages.unclear(data, n) for n in range(pages.page_count(data)) if pages.is_picture(data, n)}
+    except Exception: log.exception("the picture could not be measured"); return {n: "ai" for n in range(pages.page_count(data))}
+
+def look(real, data, got):
+    """Notes how far each reading can be trusted. The app measures pictures itself and has a second AI model read them, without telling it
+    what the first one saw. In a normal PDF, the key figures must be in the file's own text. Anything unclear or different is held for a person."""
+    pics = got["pics"] if "pics" in got else measure(data); live, other, asked = reader.mode() != "sample", None, False
+    def second():
+        nonlocal other, asked
+        if not asked:
+            asked = True; reader.tell("A second AI model is reading it as well"); other = got["second"]() if got.get("second") else reader.read_again(data)
+            if other is not None: other = [y for y in other if y["type"] != "other"]
+        return other
+    for n, x in enumerate(real):
+        mine = range(x["first_page"] - 1, x["last_page"]); photo = any(k in pics for k in mine); said = x["legibility"]
+        x["unclear"] = next((pics[k] for k in mine if pics.get(k)), "ai" if said == "poor" or photo and said != "clear" else "")
+        try: words = "" if photo else "".join(pages.text_of(data, k) for k in mine)
+        except Exception: words = ""
+        if len(words) > 100 and live and not x["unclear"] and (gone := reader.missing(x["doc"], words)):       # misread: another reading may have it right
+            y = (second() or [])[n] if len(second() or []) == len(real) else None
+            if y and not reader.missing(y["doc"], words): x["doc"] = y["doc"]; x["note"] = f"The {intake.both(dict.fromkeys(reader.SAID[k] for k in gone))} was first misread, and corrected by a second AI model."
+            else: x["misread"] = list(dict.fromkeys(reader.SAID[k] for k in gone))
+        x["stranger"] = len(words) > 100 and intake.norm(intake.company_name(db.COMPANY["name"])) not in intake.norm(words)      # our name has to be in the file itself, not just in what the AI said
+        if not photo or x["unclear"] or not live: continue
+        if second() is None: x["alone"] = True; continue
+        y = other[n] if len(other) == len(real) else None
         if y is None: x["doubt"] = ["number of invoices in the file"]; continue
-        ref, second, ours = x["doc"]["po_number"], y["doc"]["po_number"], {rules.plain(o["id"]) for o in desk.orders()}
-        if second and rules.plain(second) in ours and rules.plain(ref) not in ours: x["doc"]["po_number"] = second; x["note"] = f"The PO number was first read as {ref or 'missing'}. A second AI model read {second}, which is ours."
+        ref, his, ours = x["doc"]["po_number"], y["doc"]["po_number"], {rules.plain(o["id"]) for o in desk.orders()}
+        if his and rules.plain(his) in ours and rules.plain(ref) not in ours: x["doc"]["po_number"] = his; x["note"] = f"The PO number was first read as {ref or 'missing'}. A second AI model read {his}, which is ours."
         if y["legibility"] == "poor": x["unclear"] = "ai"
         elif doubt := reader.differ(x["doc"], y["doc"]): x["doubt"] = doubt
         else: x["twice"] = True
@@ -120,7 +131,8 @@ def add(info, got, ai, data):
     """Every document in the file goes in together, and then the rules decide."""
     docs = got["documents"]; real = [x for x in docs if x["type"] != "other"]
     if not real: return [set_aside(info, "other", f"This is not an invoice: {docs[0]['description']}.", "Rejected by the app")]
-    look(real, data)
+    look(real, data, got)
+    for x in real: x["junk"] = bool(info.get("junk"))
     for x in real:                              # a PO number we don't know may simply have been misread, so a second AI model looks once
         ref, ours = x["doc"]["po_number"], {rules.plain(o["id"]) for o in desk.orders()}
         if ref and rules.plain(ref) not in ours and (second := reader.second_look(data, x["first_page"], x["last_page"])) and rules.plain(second) in ours: x["doc"]["po_number"] = second; x["note"] = f"The PO number was first read as {ref}. A second AI model read {second}, which is ours."

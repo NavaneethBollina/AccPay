@@ -81,14 +81,25 @@ def read(pdf):
 def shots_of(pdf): return [pages.png(pages.picture(pdf, n, 3 if pages.is_picture(pdf, n) else 2.2)) for n in range(pages.page_count(pdf))]     # photos are shown larger
 
 def read_again(pdf):
-    """A photo or scan is read a second time, by the other AI model, which isn't told what the first one saw. None when it doesn't answer."""
+    """A second reading, by the other AI model, which isn't told what the first one saw. None when it doesn't answer in time.
+    It is tried once more only after a quick error, so a slow model never keeps an invoice waiting for long."""
     if not config.API_KEY: return None
-    tell(f"It is a photo or scan, so {config.BACKUP} is reading it as well")
+    shots, began = shots_of(pdf), time.perf_counter()
     for wait in (0, 3):
         time.sleep(wait)
-        try: return clean(_ask(shots_of(pdf), config.BACKUP, 50, PROMPT, SCHEMA)[0], pages.page_count(pdf))
-        except Exception: pass
+        try: return clean(_ask(shots, config.BACKUP, 40, PROMPT, SCHEMA)[0], pages.page_count(pdf))
+        except Exception:
+            if time.perf_counter() - began > 10: return None
     return None
+
+def missing(doc, words):
+    """Key figures the AI gave that are nowhere in the file's own text, so they were misread. "words" is the text of a normal PDF."""
+    plain = lambda v: re.sub(r"[\W_]", "", str(v or "").upper()); inside, out = plain(words), []
+    for k in ("number", "bank_account", "vendor_tax_id", "buyer_tax_id", "buyer_name", "po_number"):
+        if doc[k] and plain(doc[k]) not in inside: out.append(k)
+    t = number(doc["total"])
+    if t is not None and not any(plain(x) in inside for x in (f"{t:.2f}", f"{t:.3f}", *([f"{t:.1f}", f"{t:.0f}"] if t == round(t, 1) else []))): out.append("total")
+    return out
 
 SAID = {"number": "invoice number", "date": "invoice date", "total": "total", "bank_account": "bank account", "vendor_tax_id": "vendor’s tax ID", "vendor_name": "vendor", "buyer_name": "company it is billed to", "buyer_tax_id": "buyer’s tax ID", "po_number": "PO number", "currency": "currency"}
 def differ(a, b):

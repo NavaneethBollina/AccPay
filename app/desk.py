@@ -139,7 +139,7 @@ class Change:
         changes = {k: v for k, v in self.new.items() if v != db.memory[k[0]].get(k[1])}
         db.write(changes, [*([entry(at, who, what, detail, ref)] if what else []), *extra, *auto]); version += 1
 
-def unclear(i): return any(t.get("blur") for t in i.get("trouble") or [])
+def unclear(i): return any(t.get("blur") or t.get("slip") for t in i.get("trouble") or [])
 def entry(at, who, what, detail, ref=None): return {"at": at, "who": who, "what": what, "detail": detail, "ref": ref}
 KEPT = ("no", "seq", "from", "via", "who", "ai", "sha", "page", "pages", "boxes", "file", "spoof", "family", "asked")
 def keep(i): return {k: i[k] for k in KEPT if k in i}

@@ -827,9 +827,14 @@ class App {
   }
   play(from = 0) {
     clearTimeout(this.timer);
+    // The checks stop at the last one that found something. Nothing after it was checked.
+    const { o, i, loose } = this.home(this.state.inv),
+      checks = (i && (loose ? unread(loose, i, o).checks : i.x && i.x.checks)) || [],
+      found = checks.map((c) => c.state === 'hold' || c.state === 'bad').lastIndexOf(true),
+      end = found < 0 ? 7 : found + 1;
     const step = (k) => {
-      this.setState({ run: k < 7 ? k : null, act: '', error: '' });
-      if (k < 7) this.timer = setTimeout(() => step(k + 1), k === 1 ? 1500 : 850);
+      this.setState({ run: k < end ? k : null, act: '', error: '' });
+      if (k < end) this.timer = setTimeout(() => step(k + 1), k === 1 ? 1500 : 850);
     };
     step(from);
   }
@@ -894,7 +899,7 @@ class App {
   }
   mailRows(list) {
     return list.flatMap((m) => {
-      const base = { subject: m.subject, from: m.from, when: m.when, file: m.file };
+      const base = { subject: m.subject, from: m.from, when: m.when, file: m.junk ? `${m.file}, found in Spam` : m.file };
       if (m.jobs.length)
         return [{ ...base, reading: true, button: 'Watch live', aria: `Watch the checks on ${m.subject}`, go: m.jobs[0] === 'starting' ? null : () => this.watch(m.jobs[0]) }];
       if (!m.nos.length) return [{ ...base, done: true, label: 'Skipped', color: 'var(--idle)', icon: 'M7.5 12h9', t: m.skip }];

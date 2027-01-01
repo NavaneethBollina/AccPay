@@ -94,6 +94,8 @@ def build(read, vendors, orders, aliases, company, text=""):
     if gaps or shut: add(trouble(1, "Part of it couldn’t be read", "Part of an invoice couldn’t be read", f"The {' and the '.join(NAMES[k] for k in [*gaps, *shut])} {'is' if len(gaps + shut) == 1 else 'are'} missing or can’t be read.", FIX, sums=True, gap=True, marks=[k for k in gaps if k != "total"] + (["sums"] if "total" in gaps else [])))
     if unclear := read.get("unclear"): add(trouble(1, "The picture isn’t clear enough", "An invoice’s picture isn’t clear enough", f"{WHY_UNCLEAR[unclear]} The AI may have misread it.", CLEAR, sums=True, blur=True, marks=[]))
     if doubt := read.get("doubt"): add(trouble(1, "Two AI readings don’t agree", "Two AI readings of an invoice don’t agree", f"Two AI models read this picture and disagree on the {both(doubt)}.", CLEAR, sums=True, blur=True, marks=[]))
+    if bad := read.get("misread"): add(trouble(1, "The AI misread part of it", "The AI misread part of an invoice", f"The {both(bad)} it read {'is' if len(bad) == 1 else 'are'} not in the file’s own text.", "Correct the AI reading.", sums=True, slip=True, marks=[]))
+    if read.get("junk"): note("Gmail had put the email in Spam.")
     if read.get("alone"): note("It is a photo or scan, and the second AI reading wasn’t available.")
     if not doc["buyer_name"]: add(trouble(2, "It doesn’t say who it is billed to", "An invoice doesn’t name our company", f"No company is named. It should be billed to {company['name']}.", marks=["buyer"]))
     elif not ours(doc["buyer_name"], company): add(trouble(2, "It is billed to another company", "An invoice is billed to another company", f"It is billed to {doc['buyer_name']}, not to {company['name']}.", marks=["buyer"]))

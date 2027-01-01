@@ -2,7 +2,7 @@
 import hashlib, json, sqlite3
 from . import config
 
-VERSION = 6        # raise this when the records change shape; old demo data is then cleared
+VERSION = 7        # raise this when the records change shape; old demo data is then cleared
 KINDS = ("order", "vendor", "receipt", "stray", "loose", "list", "mail", "meta")
 load = lambda name: json.loads((config.DATA / name).read_text(encoding="utf-8"))
 COMPANY, STAFF = load("company.json"), load("staff.json")

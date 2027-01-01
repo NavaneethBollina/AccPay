@@ -153,6 +153,7 @@ input::placeholder{color:var(--soft);opacity:1}
 .tap thead{display:none}.tap,.tap tbody{display:block}.tap tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 18px;border-top:1px solid var(--line)}.tap tbody td,.tap tbody th{border:0;padding:0!important}.tap .wide{grid-column:1/-1}.tap .no{display:none}
 .track{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}.track li+li::before{display:none}.answer{gap:13px}.answer h2{font-size:23px}.tabs{gap:2px;padding:10px 8px}.tabs button{padding:0 8px;gap:6px}.tabs .mark{display:none}.li .b{flex:1}}
 /* the real app */
+.b span{white-space:nowrap}
 .app .told{padding:14px 18px}
 @container (max-width:900px){.card>.po{margin:0 -18px!important;width:calc(100% + 36px)!important}}
 html{background:#f3f5f8}html.dark{background:#0e131b}
