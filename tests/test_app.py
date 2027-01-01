@@ -45,7 +45,7 @@ def web():
     with TestClient(main.app) as c: yield c
 def test_web(web):
     assert web.get("/api/state").status_code == 401 and web.post("/api/do/pay", json={}).status_code == 401; assert web.post("/api/signin", json={"who": "nobody"}).status_code == 401; assert web.post("/api/signin", json={"who": "asha"}).status_code == 200
-    s = web.get("/api/state").json(); assert len(s["orders"]) == 10 and not {"read", "trouble"} & set([i for o in s["orders"] for i in o["invoices"]][0]); assert web.get(f"/api/state?v={s['v']}").json() == {"v": s["v"]}
+    s = web.get("/api/state").json(); assert len(s["orders"]) == 11 and not {"read", "trouble"} & set([i for o in s["orders"] for i in o["invoices"]][0]); assert web.get(f"/api/state?v={s['v']}").json() == {"v": s["v"]}
     assert web.post("/api/do/pay", json={}, headers={"origin": "https://evil.example"}).status_code == 403; assert web.get("/api/state", headers={"host": "evil.example"}).status_code == 400; assert web.post("/api/do/nothing", json={}).status_code == 404
     i = s["orders"][0]["invoices"][0]; r = web.get(f"/api/page/{i['sha']}/1.png"); assert r.content[:4] == b"\x89PNG" and web.get("/api/page/../1.png").status_code == 404 and web.get(f"/api/page/{'0' * 64}/1.png").status_code == 404
     n = web.post("/api/do/pay", json={}).json()["id"]; assert web.get(f"/api/payments/{n}.csv").text.count("\n") == 8; web.post("/api/signin", json={"who": "kiran"}); assert web.get(f"/api/payments/{n}.csv").status_code == 403

@@ -241,6 +241,15 @@
  ],
  "log": [
   {
+   "at": "29 December 2026, 10:05",
+   "who": "Kiran Das",
+   "what": "recorded goods",
+   "detail": "PO-1011: 1,000 pieces of Printed carton, small",
+   "ref": {
+    "po": "PO-1011"
+   }
+  },
+  {
    "at": "26 December 2026, 16:20",
    "who": "The app",
    "what": "put on hold",
@@ -301,6 +310,15 @@
    "detail": "SCPL/26-27/402. It charges ₹50,000 too much",
    "ref": {
     "inv": "SCPL/26-27/402"
+   }
+  },
+  {
+   "at": "15 December 2026, 11:20",
+   "who": "Arjun Shah",
+   "what": "created a PO",
+   "detail": "PO-1011 for Nallamala Print Works Pvt Ltd",
+   "ref": {
+    "po": "PO-1011"
    }
   },
   {

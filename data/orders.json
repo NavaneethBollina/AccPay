@@ -222,5 +222,25 @@
     "charge": false
    }
   ]
+ },
+ {
+  "id": "PO-1011",
+  "vendor": "Nallamala Print Works Pvt Ltd",
+  "cur": "INR",
+  "date": "15 December 2026",
+  "terms": "After delivery",
+  "lines": [
+   {
+    "item": "Printed carton, small",
+    "unit": "pc",
+    "price": 45,
+    "ordered": 1000,
+    "received": 1000,
+    "kind": "goods",
+    "tx": "CGST 9% + SGST 9%",
+    "inv": [],
+    "charge": false
+   }
+  ]
  }
 ]

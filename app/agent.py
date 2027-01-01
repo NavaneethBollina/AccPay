@@ -213,7 +213,7 @@ def seed():
                 if h.get("by"): _, i, _ = t.find(no); i.update(tone="ok", status=f"Approved by {h['by']}", why="Everything matched.")
             if len(nos) > 1:
                 for no in nos: t.find(no)[1]["family"] = nos
-        t.settle()
+        t.settle(*[o["id"] for o in t.all("order")])
         for n, m in enumerate(db.load("history.json")["emails"]): t.put("mail", f"past-{n}", {"id": f"past-{n}", "seq": -n, "nos": [m["no"]] if m.get("no") else [], "jobs": [], **{k: m.get(k) or "" for k in ("subject", "from", "when", "file", "skip")}})
         changes = {k: v for k, v in t.new.items()}; first = not db.log(1); db.write(changes, db.load("history.json")["log"][::-1] if first else []); desk.version += 1
 

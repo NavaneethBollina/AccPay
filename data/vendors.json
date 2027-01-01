@@ -89,5 +89,15 @@
   "email": "hello@quickfix.example",
   "phone": "+91 00000 10009",
   "blocked": "Late deliveries and disputed bills"
+ },
+ {
+  "name": "Nallamala Print Works Pvt Ltd",
+  "cur": "INR",
+  "usual": "CGST 9% + SGST 9%",
+  "city": "Hyderabad, India",
+  "tax": "36ZZZCP0011A1ZK",
+  "bank": "900100010011",
+  "email": "f20230264@hyderabad.bits-pilani.ac.in",
+  "phone": "+91 00000 10011"
  }
 ]
