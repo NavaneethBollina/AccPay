@@ -75,7 +75,7 @@ def test_the_real_reading_path(monkeypatch):
     for d in (one, two): d["legibility"] = "clear"
     def ask(shots, model, limit, prompt, schema): asked.append((model, prompt)); return {"documents": [one if model == config.MODEL else two]}, None
     monkeypatch.setattr(config, "API_KEY", "k"); monkeypatch.setattr(reader, "_ask", ask)
-    no = wait(agent.receive(photo(page()), "photo.jpg", "accounts@kaveri.example"))[0]; assert sorted(m for m, _ in asked) == sorted([config.MODEL, config.BACKUP]) and asked[0][1] == asked[1][1]; assert find(no)["tone"] == "hold" and "bank account" in find(no)["why"]
+    no = wait(agent.receive(photo(page()), "photo.jpg", "accounts@kaveri.example"))[0]; assert {m for m, _ in asked} == {config.MODEL, config.BACKUP} and len({p for _, p in asked}) == 1; assert find(no)["tone"] == "hold" and "bank account" in find(no)["why"]
 
 # --- a normal PDF carries its own text, so a misread figure can be caught ---
 ASKED = []
@@ -100,7 +100,17 @@ def test_when_the_other_model_is_away_the_main_one_reads_again(monkeypatch):
         tried.append(model)
         if model == config.BACKUP: raise TimeoutError
         return {"documents": [read()]}, None
-    monkeypatch.setattr(reader, "_ask", ask); docs, other = reader.read_again(photo(page())); assert tried == [config.BACKUP, config.MODEL] and docs and not other
+    monkeypatch.setattr(reader, "_ask", ask); docs, other = reader.read_again(photo(page())); assert sorted(tried) == sorted([config.BACKUP, config.MODEL]) and docs and not other
     monkeypatch.setattr(reader, "_ask", lambda *a: 1 / 0); assert reader.read_again(photo(page())) == (None, False)
+def test_a_slow_other_model_is_not_waited_for(monkeypatch):
+    import time; monkeypatch.setattr(config, "API_KEY", "k"); monkeypatch.setattr(reader, "PATIENCE", .3)
+    monkeypatch.setattr(reader, "_ask", lambda shots, model, *a: (model == config.BACKUP and time.sleep(4), ({"documents": [read()]}, None))[1]); began = time.time(); docs, other = reader.read_again(photo(page())); assert docs and not other and time.time() - began < 3.5
 def test_same_model_twice_still_needs_a_person(second): second(read(), False); i = find(arrive(data=photo(page()))); assert i["tone"] == "ready" and "same AI model" in " ".join(i["notes"])
 def test_same_model_disagreeing_with_itself_is_held(second): second(read(total=3640), False); assert find(arrive(data=photo(page())))["tone"] == "hold"
+
+# --- found with real files from the internet ---
+def test_a_dollar_sign_is_not_shown_as_rupees():
+    from app import money, rules; assert [money.usual(c, rules.CURRENCIES) for c in ("$", "USD", "€", "Rs.", "₹", "S$", None, "kr")] == ["USD", "USD", "EUR", "INR", "INR", "SGD", "INR", "INR"]
+def test_a_long_list_of_missing_details_is_cut_short():
+    from app import intake; assert intake.cannot_read(["number", "date", "total", "lines", "taxes", "vendor_name"]) == "Most of the details, such as the invoice number, invoice date and total, are missing or can’t be read."
+    assert intake.cannot_read(["number"]) == "The invoice number is missing or can’t be read." and intake.cannot_read(["number", "total"]) == "The invoice number and total are missing or can’t be read."

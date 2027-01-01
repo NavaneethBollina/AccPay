@@ -41,7 +41,7 @@ def text_of(data, n):
         finally: doc.close()
 
 # --- is a photo or scan sharp enough to trust? ---
-SOFT, SOFT_PART, SMALL, CELL = .30, .44, 1000, 64      # tuned on sharp, scanned, shaken, out-of-focus, noisy and shrunken copies of the same page
+SOFT, SOFT_PART, SMALL, CELL = .32, .52, 1000, 64      # tuned on sharp, scanned, shaken, out-of-focus, noisy and shrunken copies of the same page
 def is_picture(data, n):
     """True when the page is a photo or scan: nothing on it is real text, or one picture covers most of it."""
     with LOCK:

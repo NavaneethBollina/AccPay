@@ -29,6 +29,10 @@ def same_currency(printed, po_currency):
     if not p: return None
     return p == po_currency or po_currency in SHARED.get(p, ())
 
+def usual(printed, known):
+    """The currency to show before an order settles it: the code, or the one a symbol usually means. Rupees when nothing is printed."""
+    p = re.sub(r"[.\s]", "", (printed or "").upper()); return p if p in known else next((c for c in ("INR", "USD", "EUR", "GBP", "JPY", "CAD", "AUD", "SGD") if c in SHARED.get(p, ())), "INR")
+
 def read_date(printed, iso, country):
     """03/04/2026 is 3 April in India and Germany but March 4 in the US, so the vendor's country decides."""
     m = re.fullmatch(r"\s*(\d{1,2})\s*[./\- ]\s*(\d{1,2})\s*[./\- ]\s*(\d{4}|\d{2})\s*", printed or "")

@@ -4,7 +4,7 @@ import re
 from datetime import date
 from difflib import SequenceMatcher
 from . import rules
-from .money import D, D0, number, places, read_date, same_currency
+from .money import D, D0, number, places, read_date, same_currency, usual
 from .rules import d, money, num
 
 norm = lambda s: re.sub(r"[^A-Z0-9]", "", (s or "").upper())
@@ -73,6 +73,9 @@ def trouble(at, t, order, say, n=ASK, **more): return {"at": at, "t": t, "order"
 NAMES = {"number": "invoice number", "date": "invoice date", "total": "total", "taxes": "tax", "lines": "lines", "currency": "currency", "po_number": "PO number", "bank_account": "bank account", "buyer_name": "company it is billed to", "vendor_name": "vendor", "vendor_tax_id": "vendor’s tax ID", "buyer_tax_id": "our tax ID", "subtotal": "subtotal", "advance": "advance", "amount_due": "amount due"}
 WHY_UNCLEAR = {"small": "The picture is too small to read safely.", "faint": "The print is too faint to read safely.", "blurry": "The picture is blurry.", "partly": "Part of the picture is blurry.", "ai": "The AI couldn’t see every character clearly."}
 CLEAR = "Ask for a clear copy, or correct the AI reading."
+def cannot_read(keys):
+    if len(keys) > 4: return "Most of the details, such as the " + both([NAMES[k] for k in keys[:3]]) + ", are missing or can’t be read."
+    return f"The {both([NAMES[k] for k in keys])} {'is' if len(keys) == 1 else 'are'} missing or can’t be read."
 def both(names): names = list(names); return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
 def ours(name, company):
     """Whether a printed name really is our company: the same words, give or take one misread letter."""
@@ -91,7 +94,7 @@ def build(read, vendors, orders, aliases, company, text=""):
     add = i["trouble"].append; note = i["notes"].append
     if vendor and company_name(doc["vendor_name"]) and alike(company_name(doc["vendor_name"]), company_name(vendor["name"])) < .6: i["nameSaid"] = doc["vendor_name"]
     shut = [k for k in doc["unreadable"] if k in NAMES and k not in gaps]
-    if gaps or shut: add(trouble(1, "Part of it couldn’t be read", "Part of an invoice couldn’t be read", f"The {' and the '.join(NAMES[k] for k in [*gaps, *shut])} {'is' if len(gaps + shut) == 1 else 'are'} missing or can’t be read.", FIX, sums=True, gap=True, marks=[k for k in gaps if k != "total"] + (["sums"] if "total" in gaps else [])))
+    if gaps or shut: add(trouble(1, "Part of it couldn’t be read", "Part of an invoice couldn’t be read", cannot_read([*gaps, *shut]), FIX, sums=True, gap=True, marks=[k for k in gaps if k != "total"] + (["sums"] if "total" in gaps else [])))
     if unclear := read.get("unclear"): add(trouble(1, "The picture isn’t clear enough", "An invoice’s picture isn’t clear enough", f"{WHY_UNCLEAR[unclear]} The AI may have misread it.", CLEAR, sums=True, blur=True, marks=[]))
     if doubt := read.get("doubt"): add(trouble(1, "Two AI readings don’t agree", "Two AI readings of an invoice don’t agree", f"This picture was read twice, and the readings disagree on the {both(doubt)}.", CLEAR, sums=True, blur=True, marks=[]))
     if bad := read.get("misread"): add(trouble(1, "The AI misread part of it", "The AI misread part of an invoice", f"The AI’s reading of the {both(bad)} doesn’t match the file’s own text.", "Correct the AI reading.", sums=True, slip=True, marks=[]))
@@ -101,7 +104,7 @@ def build(read, vendors, orders, aliases, company, text=""):
     elif not ours(doc["buyer_name"], company): add(trouble(2, "It is billed to another company", "An invoice is billed to another company", f"It is billed to {doc['buyer_name']}, not to {company['name']}.", marks=["buyer"]))
     elif doc["buyer_tax_id"] and norm(doc["buyer_tax_id"]) != norm(company["tax_id"]): add(trouble(2, "It shows the wrong tax ID for us", "An invoice shows the wrong tax ID for us", f"It shows our tax ID as {doc['buyer_tax_id']}. It should be {company['tax_id']}.", marks=["buyer"]))
     elif read.get("stranger"): add(trouble(2, "Our company’s name isn’t on it", "An invoice doesn’t name our company", f"The AI read {doc['buyer_name']} as the company billed, but that name isn’t in the file’s own text.", marks=["buyer"]))
-    base = {"invoice": i, "vendor": vendor["name"] if vendor else doc["vendor_name"] or "Unknown vendor", "cur": doc["currency"] if doc["currency"] in rules.CURRENCIES else "INR"}
+    base = {"invoice": i, "vendor": vendor["name"] if vendor else doc["vendor_name"] or "Unknown vendor", "cur": usual(doc["currency"], rules.CURRENCIES)}
     if kind == "credit_note": return {**base, "place": "loose", "why": "credit"}
     if not vendor: return {**base, "place": "loose", "why": "vendor"}
     ref = norm(doc["po_number"]); o = next((x for x in orders if ref and norm(x["id"]) == ref and x["vendor"] == vendor["name"]), None); place = "order"

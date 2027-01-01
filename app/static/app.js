@@ -180,7 +180,8 @@ const PLACES = ['sender', 'vendor', 'buyer', 'number', 'date', 'po', 'lines', 's
 const GLOW = { live: ['#dfe9fd', 'inset 0 0 0 2px #1857d6'], hold: ['#ffeec7', 'inset 0 0 0 2px #a85a00'], bad: ['#fde0dc', 'inset 0 0 0 2px #b3281e'] };
 const CROSS = 'M7.5 7.5l9 9M16.5 7.5l-9 9';
 const openTone = (i) => i.tone === 'hold' || i.tone === 'ready' || i.tone === 'bad';
-const nick = (o) => o.vendor.split(' ')[0];
+const nobody = (o) => o.vendor === 'Unknown vendor';
+const nick = (o) => (nobody(o) ? 'the sender' : o.vendor.split(' ')[0]);
 const IGROUPS = {
   attention: ['Needs attention', 'These invoices have a problem. Someone has to act before they can be paid.'],
   approve: ['Ready to approve', 'All the checks passed. Asha or Meera has the final say on these.'],
@@ -1118,15 +1119,16 @@ class App {
   }
   draftOf(o, i) {
     const rec = vendorOf(o);
+    const adds = Number(sum(i.paper.map((b) => b.q * b.price * (1 + rate(b.tx)))).toFixed(2));
     return {
       no: i.no,
       from: i.from || rec.email,
       date: i.date,
       po: i.noPo ? '' : i.paperPo || o.id,
       lines: i.paper.map((b) => ({ q: num(b.q), p: String(b.price) })),
-      total: num(Number(sum(i.paper.map((b) => b.q * b.price * (1 + rate(b.tx)))).toFixed(2))),
+      total: num(adds),
       payTo: i.payTo || rec.bank,
-      ...(i.paperTotal ? { total: num(i.paperTotal), own: true } : {}),
+      ...(i.paperTotal && Math.abs(i.paperTotal - adds) > 0.01 ? { total: num(i.paperTotal), own: true } : {}), // a total typed by hand stays; one that adds up follows the lines
     };
   }
   openChange(o, i) {
@@ -1382,11 +1384,11 @@ class App {
         formTitle: `Email ${name}`,
         formText: 'The app writes it from what the checks found. You send it from your own email.',
         mailTo: rec.email || i.from || 'the sender',
-        mailSubject: i.blurry && !i.slip ? `Clear copy needed: invoice ${i.no}` : `Correction needed: invoice ${i.no}`,
+        mailSubject: i.blurry && !i.slip ? `Clear copy needed: ${i.printed === '' ? 'your invoice' : `invoice ${i.no}`}` : `Correction needed: ${i.printed === '' ? 'your invoice' : `invoice ${i.no}`}`,
         mail:
           i.blurry && !i.slip
-            ? `Dear ${o.vendor} team,\n\nThank you for invoice ${i.no}. The copy we received isn’t clear enough to read safely.\n\nPlease send it again as the original PDF, or as a sharp scan.\n\nRegards,\n${PEOPLE.find((u) => u.id === who).name}\n${this.state.company.name}`
-            : `Dear ${o.vendor} team,\n\nThank you for invoice ${i.no}. One thing needs correcting before we can pay it:\n\n${now.says && (now.says.off || (now.lost || loose ? 'It doesn’t show one of our purchase order numbers. Please add the number we gave you.' : now.says.wrong))}\n\nPlease send a corrected invoice.\n\nRegards,\n${PEOPLE.find((u) => u.id === who).name}\n${this.state.company.name}`,
+            ? `${nobody(o) ? 'Hello' : `Dear ${o.vendor} team`},\n\nThank you for ${i.printed === '' ? 'your invoice' : `invoice ${i.no}`}. The copy we received isn’t clear enough to read safely.\n\nPlease send it again as the original PDF, or as a sharp scan.\n\nRegards,\n${PEOPLE.find((u) => u.id === who).name}\n${this.state.company.name}`
+            : `${nobody(o) ? 'Hello' : `Dear ${o.vendor} team`},\n\nThank you for ${i.printed === '' ? 'your invoice' : `invoice ${i.no}`}. One thing needs correcting before we can pay it:\n\n${now.says && (now.says.off || (now.lost || loose ? 'It doesn’t show one of our purchase order numbers. Please add the number we gave you.' : now.says.wrong))}\n\nPlease send a corrected invoice.\n\nRegards,\n${PEOPLE.find((u) => u.id === who).name}\n${this.state.company.name}`,
         formActs: [
           btn(
             this.state.copied ? 'Copied' : 'Copy email',
@@ -1605,7 +1607,7 @@ class App {
         ...base,
         label: 'On hold',
         t: theirs.t,
-        more: `${early}${why === 'vendor' ? ` ${o.vendor} isn’t in our vendor list either.` : ''}`,
+        more: `${early}${why === 'vendor' && !nobody(o) ? ` ${o.vendor} isn’t in our vendor list either.` : ''}`,
         n: `Reject it if it isn’t ours to pay, or ask ${name} for a corrected invoice.${either}`,
         acts: [reject, btn(`Email ${name}`, openAct('ask'))],
       };
@@ -1614,7 +1616,7 @@ class App {
       return {
         ...base,
         label: 'Vendor to add',
-        t: `${o.vendor} isn’t in our vendor list`,
+        t: nobody(o) ? 'It doesn’t say who sent it' : `${o.vendor} isn’t in our vendor list`,
         more: early || 'There is no record to check this invoice against.',
         n: adds
           ? 'If they’re genuine, add them. Take the bank account from your contract, not from this invoice.'

@@ -81,14 +81,22 @@ def read(pdf):
 
 def shots_of(pdf): return [pages.png(pages.picture(pdf, n, 3 if pages.is_picture(pdf, n) else 2.2)) for n in range(pages.page_count(pdf))]     # photos are shown larger
 
+PATIENCE = 12      # seconds the other model gets before the main model's second reading is used
 def read_again(pdf):
-    """A second reading that isn't told what the first one saw: (documents, whether the other AI model read it). The other model is asked first.
-    If it doesn't answer, the main model reads a larger picture afresh. (None, False) when neither answers."""
+    """A second reading that isn't told what the first one saw: (documents, whether the other AI model read it). Both models read at the
+    same time, the main one from a larger picture, and the other model's answer is used if it comes soon enough. (None, False) when neither answers."""
     if not config.API_KEY: return None, False
-    for model, scale, limit in ((config.BACKUP, 2.6, 25), (config.MODEL, 3.6, 25)):
-        try: return clean(_ask([pages.png(pages.picture(pdf, n, scale)) for n in range(pages.page_count(pdf))], model, limit, PROMPT, SCHEMA)[0], pages.page_count(pdf)), model == config.BACKUP != config.MODEL
+    got = {}
+    def ask(model, scale, limit):
+        try: got[model] = clean(_ask([pages.png(pages.picture(pdf, n, scale)) for n in range(pages.page_count(pdf))], model, limit, PROMPT, SCHEMA)[0], pages.page_count(pdf))
         except Exception as e: log.warning("second reading by %s failed: %s", model, why_busy(e) if _busy(e) else type(e).__name__)
-    return None, False
+    main = threading.Thread(target=ask, args=(config.MODEL, 3.6, 25), daemon=True); main.start()
+    if config.BACKUP != config.MODEL:
+        other = threading.Thread(target=ask, args=(config.BACKUP, 2.6, 25), daemon=True); other.start(); other.join(PATIENCE)
+        if docs := got.get(config.BACKUP): return docs, True
+    main.join()
+    if docs := got.get(config.BACKUP): return docs, True
+    return got.get(config.MODEL), False
 
 def spelled(name, words):
     """The name as the file itself spells it, when the AI got a letter or two wrong. Otherwise the name as it was read."""
