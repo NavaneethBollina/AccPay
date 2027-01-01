@@ -25,7 +25,7 @@ flowchart TD
 ## The 7 checks, in order
 
 1. **File.** It opens and has 20 pages or fewer. An exact copy of a file we have is never added twice.
-2. **AI reading.** Every document in the file is read. The AI sees only the picture and never the rules. The app measures how sharp each photo or scan is. A blurry, faint or tiny one is held, even if the AI says it could read it. A clear photo or scan is read by a second AI model that isn’t told what the first one saw, and any difference is held.
+2. **AI reading.** Every document in the file is read. The AI sees only the picture and never the rules. The app measures how sharp each photo or scan is. A blurry, faint or tiny one is held, even if the AI says it could read it. A clear photo or scan is read by a second AI model that isn’t told what the first one saw, and any difference is held. In a normal PDF, the invoice number, total, bank account, tax IDs, PO number and company billed must also be in the file’s own text, or the reading isn’t trusted.
 3. **Totals and dates.** The company it is billed to is ours, by name and tax ID, and our name is printed in the file itself. Nothing is missing, it isn't dated in the future, and lines, tax and total add up. The only difference allowed is the one in Settings (₹1), or the smallest coin per line.
 4. **Vendor.** The vendor is on our list and not blocked. The sender, tax ID and bank account match our record, and no message tries to steer the app.
 5. **Duplicates.** No older invoice from this vendor has the same number, or the same date and total on the same order.
